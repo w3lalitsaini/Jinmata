@@ -1,64 +1,17 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Admin Panel — Shayam Cafe</title>
+    <title>Overview — Shayam Cafe Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="admin.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/admin/admin.css" />
   </head>
   <body>
-    <div id="admin-login-screen" class="login-screen hidden">
-      <form id="admin-login-form" class="login-card">
-        <h1>Shayam Cafe <span>Admin</span></h1>
-        <p>Sign in with your staff or administrator credentials.</p>
-        <input type="email" name="email" required placeholder="Staff Email" class="input" />
-        <input type="password" name="password" required placeholder="Password" class="input" />
-        <button type="submit" class="btn btn-primary btn-full">Sign In to Dashboard</button>
-        <a href="../index.html" class="back-link">← Back to Storefront</a>
-      </form>
-    </div>
-
-    <div id="admin-shell" class="admin-shell hidden">
-      <aside class="sidebar">
-        <div class="sidebar-brand">Shayam <span>Admin</span></div>
-        <nav class="sidebar-nav" id="admin-nav">
-          <button type="button" class="nav-item active" data-tab="overview">Overview</button>
-          <button type="button" class="nav-item" data-tab="orders">Orders</button>
-          <button type="button" class="nav-item" data-tab="products">Products</button>
-          <button type="button" class="nav-item" data-tab="categories">Categories</button>
-          <button type="button" class="nav-item" data-tab="reservations">Reservations</button>
-          <button type="button" class="nav-item" data-tab="customers">Customers</button>
-          <button type="button" class="nav-item" data-tab="coupons">Coupons</button>
-          <button type="button" class="nav-item" data-tab="gallery">Gallery</button>
-          <button type="button" class="nav-item" data-tab="settings">CMS Settings</button>
-          <button type="button" class="nav-item" data-tab="staff">Staff &amp; Logs</button>
-        </nav>
-        <div class="sidebar-footer">
-          <div id="admin-user-info" class="user-badge"></div>
-          <a href="../index.html" class="btn btn-outline btn-sm btn-full">View Storefront</a>
-          <button type="button" id="admin-logout-btn" class="btn btn-danger btn-sm btn-full">Sign Out</button>
-        </div>
-      </aside>
-
-      <main class="admin-main">
-        <header class="topbar">
-          <h2 id="tab-title">Dashboard Overview</h2>
-          <div id="toast-area" class="toast-area"></div>
-        </header>
-        <section id="admin-content" class="admin-content"></section>
-      </main>
-    </div>
-
-    <div id="admin-modal-overlay" class="overlay hidden"></div>
-    <div id="admin-modal" class="modal hidden"></div>
-
-    <script type="module" src="admin.js"></script>
+    <div id="admin-root" data-page="overview"></div>
+    <script type="module" src="/js/admin/admin-app.js"></script>
   </body>
 </html>

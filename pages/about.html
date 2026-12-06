@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us — Shayam Cafe</title>
+    <meta name="description" content="Discover the story, coffee sourcing, and culinary philosophy behind Shayam Cafe." />
+    <link rel="canonical" href="https://shayam-cafe.vercel.app/about" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/pages/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section">
+      <div class="container grid-2">
+        <div>
+          <span class="section-eyebrow">Our Story</span>
+          <h1 class="section-title" id="about-title">Our Story &amp; Craft</h1>
+          <p id="about-story" style="color:var(--stone);margin-bottom:1rem;">
+            Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
+          </p>
+          <p id="about-philosophy" style="color:var(--stone);margin-bottom:1.5rem;">
+            Every cup is brewed to order and every plate is prepared fresh in our kitchen with locally sourced produce.
+          </p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a href="/menu" class="btn btn-primary">Explore Menu</a>
+            <a href="/contact" class="btn btn-outline">Contact Us</a>
+          </div>
+        </div>
+        <img src="/images/2.jpg" alt="Shayam Cafe interior" width="600" height="400" loading="eager" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius-md);" />
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/js/pages/about.js"></script>
+  </body>
+</html>

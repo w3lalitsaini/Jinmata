@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /menu
 Disallow: /admin/
-Sitemap: https://shayamcafe.com/sitemap.xml
+Disallow: /account/
+Disallow: /auth/
+Sitemap: https://shayam-cafe.vercel.app/sitemap.xml

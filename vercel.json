@@ -1,5 +1,55 @@
 {
   "framework": null,
-  "buildCommand": "echo Static HTML/CSS/JS site",
-  "outputDirectory": "."
+  "buildCommand": "echo Static multi-page HTML/CSS/JS site",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://shayam-cafe-backend.onrender.com/api/:path*" },
+    { "source": "/menu", "destination": "/menu/index.html" },
+    { "source": "/menu/:slug", "destination": "/menu/product.html" },
+    { "source": "/about", "destination": "/pages/about.html" },
+    { "source": "/gallery", "destination": "/pages/gallery.html" },
+    { "source": "/contact", "destination": "/pages/contact.html" },
+    { "source": "/reservation", "destination": "/pages/reservation.html" },
+    { "source": "/reservations", "destination": "/pages/reservation.html" },
+    { "source": "/cart", "destination": "/pages/cart.html" },
+    { "source": "/checkout", "destination": "/pages/checkout.html" },
+    { "source": "/login", "destination": "/auth/login.html" },
+    { "source": "/register", "destination": "/auth/register.html" },
+    { "source": "/forgot-password", "destination": "/auth/forgot-password.html" },
+    { "source": "/reset-password", "destination": "/auth/reset-password.html" },
+    { "source": "/account", "destination": "/account/index.html" },
+    { "source": "/account/orders", "destination": "/account/orders.html" },
+    { "source": "/account/orders/:id", "destination": "/account/order-details.html" },
+    { "source": "/account/reservations", "destination": "/account/reservations.html" },
+    { "source": "/account/settings", "destination": "/account/settings.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/products", "destination": "/admin/products.html" },
+    { "source": "/admin/categories", "destination": "/admin/categories.html" },
+    { "source": "/admin/orders", "destination": "/admin/orders.html" },
+    { "source": "/admin/customers", "destination": "/admin/customers.html" },
+    { "source": "/admin/reservations", "destination": "/admin/reservations.html" },
+    { "source": "/admin/coupons", "destination": "/admin/coupons.html" },
+    { "source": "/admin/gallery", "destination": "/admin/gallery.html" },
+    { "source": "/admin/messages", "destination": "/admin/messages.html" },
+    { "source": "/admin/staff", "destination": "/admin/staff.html" },
+    { "source": "/admin/settings", "destination": "/admin/settings.html" },
+    { "source": "/404", "destination": "/pages/404.html" },
+    { "source": "/500", "destination": "/pages/500.html" },
+    { "source": "/offline", "destination": "/pages/offline.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(images|items|gallery)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(css|js)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+      ]
+    }
+  ]
 }

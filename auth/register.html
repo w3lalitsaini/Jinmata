@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account — Shayam Cafe</title>
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/pages/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section">
+      <div class="container" style="max-width:460px;">
+        <form id="register-form" class="card-panel form-stack">
+          <h1 style="font-size:1.75rem;">Create Account</h1>
+          <div class="form-group"><label for="rg-name">Full Name</label><input id="rg-name" type="text" name="name" required class="input" /></div>
+          <div class="form-group"><label for="rg-phone">Phone</label><input id="rg-phone" type="tel" name="phone" class="input" /></div>
+          <div class="form-group"><label for="rg-email">Email</label><input id="rg-email" type="email" name="email" required class="input" /></div>
+          <div class="form-group"><label for="rg-pass">Password (min 8 chars)</label><input id="rg-pass" type="password" name="password" required minlength="8" class="input" /></div>
+          <button type="submit" class="btn btn-primary">Register</button>
+          <a href="/login" style="font-size:0.86rem;color:var(--terracotta);">Already have an account? Sign In</a>
+        </form>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/js/pages/auth.js"></script>
+  </body>
+</html>

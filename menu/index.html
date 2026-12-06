@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital Menu — Shayam Cafe</title>
+    <meta
+      name="description"
+      content="Explore the complete Shayam Cafe digital menu: specialty coffee, cold-pressed juices, fast food, and snacks. Order directly from your table."
+    />
+    <link rel="canonical" href="https://shayam-cafe.vercel.app/menu" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/menu/menu.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+
+    <main>
+      <section class="menu-header-band">
+        <div class="container">
+          <div class="menu-brand-row">
+            <div>
+              <h1 style="font-size:1.75rem;">Digital Menu</h1>
+              <p style="font-size:0.88rem;color:rgba(250,244,232,0.8);">
+                Freshly brewed coffee, cold-pressed juices &amp; scratch kitchen plates
+              </p>
+            </div>
+            <span id="open-status-pill" class="menu-status-pill">Checking hours...</span>
+          </div>
+          <div id="table-qr-banner" class="table-banner hidden"></div>
+        </div>
+      </section>
+
+      <section class="menu-sticky-bar" aria-label="Menu Filters">
+        <div class="container menu-controls-stack">
+          <div class="menu-search-row">
+            <label for="menu-search" class="sr-only">Search menu items</label>
+            <input id="menu-search" type="search" class="input" placeholder="Search coffee, sandwiches, juices..." />
+
+            <label for="menu-diet" class="sr-only">Filter by dietary preference</label>
+            <select id="menu-diet" class="select">
+              <option value="">All Dietary</option>
+              <option value="veg">Veg</option>
+              <option value="vegan">Vegan</option>
+              <option value="non-veg">Non-Veg</option>
+            </select>
+
+            <label for="menu-sort" class="sr-only">Sort menu</label>
+            <select id="menu-sort" class="select">
+              <option value="popular">Popular</option>
+              <option value="price_asc">Price: Low → High</option>
+              <option value="price_desc">Price: High → Low</option>
+            </select>
+          </div>
+
+          <nav id="category-nav" class="category-scroll" aria-label="Menu Categories">
+            <button type="button" class="pill-btn active" data-cat="all">All Items</button>
+          </nav>
+        </div>
+      </section>
+
+      <section class="menu-section-block">
+        <div class="container">
+          <div id="popular-section" class="hidden" style="margin-bottom:2.25rem;">
+            <h2 class="menu-section-title">Popular Right Now</h2>
+            <div id="popular-grid" class="grid-4"></div>
+          </div>
+
+          <h2 class="menu-section-title">
+            <span id="active-category-heading">Complete Menu</span>
+            <span id="menu-item-count" class="menu-count"></span>
+          </h2>
+          <div id="menu-grid" class="grid-4">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="mobile-bottom-cart" class="mobile-bottom-cart hidden" role="region" aria-label="Cart Summary">
+      <div>
+        <div style="font-size:0.8rem;color:var(--peach);" id="sticky-cart-count">0 items</div>
+        <div style="font-size:1.05rem;font-weight:700;" id="sticky-cart-total">₹0</div>
+      </div>
+      <a href="/cart" class="btn btn-accent btn-sm">View Cart →</a>
+    </div>
+
+    <div id="site-footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script type="module" src="/js/pages/menu.js"></script>
+  </body>
+</html>

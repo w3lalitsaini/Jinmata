@@ -1,0 +1,16 @@
+{
+  "name": "Shayam Cafe",
+  "short_name": "Shayam Cafe",
+  "description": "Specialty coffee, cold-pressed juices, handcrafted plates, digital QR menu, and table reservations.",
+  "start_url": "/menu",
+  "display": "standalone",
+  "background_color": "#faf4e8",
+  "theme_color": "#2c1b12",
+  "icons": [
+    {
+      "src": "/images/cafe.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

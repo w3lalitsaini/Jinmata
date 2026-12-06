@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery — Shayam Cafe</title>
+    <meta name="description" content="Browse photos of Shayam Cafe ambiance, specialty coffee, and freshly prepared dishes." />
+    <link rel="canonical" href="https://shayam-cafe.vercel.app/gallery" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/pages/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Visual Journal</span>
+          <h1 class="section-title">Cafe Moments</h1>
+        </div>
+        <div id="gallery-filters" style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem;">
+          <button type="button" class="pill-btn active" data-cat="All">All</button>
+          <button type="button" class="pill-btn" data-cat="Ambiance">Ambiance</button>
+          <button type="button" class="pill-btn" data-cat="Coffee">Coffee</button>
+          <button type="button" class="pill-btn" data-cat="Food">Food</button>
+          <button type="button" class="pill-btn" data-cat="Events">Events</button>
+        </div>
+        <div id="gallery-grid" class="grid-3">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/js/pages/gallery.js"></script>
+  </body>
+</html>

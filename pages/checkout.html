@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout — Shayam Cafe</title>
+    <meta name="description" content="Complete your Shayam Cafe order via Razorpay or Cash on Delivery." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/pages/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section">
+      <div class="container">
+        <h1 class="section-title" style="margin-bottom:1.5rem;">Checkout</h1>
+        <div id="checkout-root"></div>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <script type="module" src="/js/pages/checkout.js"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Shayam Cafe</title>
+    <link rel="stylesheet" href="/css/base/tokens.css" />
+    <link rel="stylesheet" href="/css/base/reset.css" />
+    <link rel="stylesheet" href="/css/components/ui.css" />
+    <link rel="stylesheet" href="/css/pages/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="section">
+      <div class="container" style="max-width:460px;">
+        <form id="login-form" class="card-panel form-stack">
+          <h1 style="font-size:1.75rem;">Welcome Back</h1>
+          <div class="form-group"><label for="l-email">Email</label><input id="l-email" type="email" name="email" required class="input" /></div>
+          <div class="form-group"><label for="l-pass">Password</label><input id="l-pass" type="password" name="password" required class="input" /></div>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;">
+            <a href="/register" style="color:var(--terracotta);">Create an account</a>
+            <a href="/forgot-password" style="color:var(--stone);">Forgot password?</a>
+          </div>
+        </form>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/js/pages/auth.js"></script>
+  </body>
+</html>
