@@ -38,6 +38,17 @@ async function initMenuPage() {
   await loadInitialMenu();
   subscribeCart(onCartUpdated);
   await updateBottomCartBar();
+
+  document.getElementById("menu-search")?.addEventListener("input", debounce(() => renderFilteredProducts(false), 180));
+  document.getElementById("menu-sort")?.addEventListener("change", () => renderFilteredProducts(false));
+
+  document.getElementById("veg-toggle-btn")?.addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    vegOnly = !vegOnly;
+    btn.classList.toggle("active", vegOnly);
+    btn.setAttribute("aria-pressed", String(vegOnly));
+    renderFilteredProducts(false);
+  });
 }
 
 async function loadInitialMenu() {
@@ -167,17 +178,6 @@ async function updateBottomCartBar() {
     bar.classList.add("hidden");
   }
 }
-
-document.getElementById("menu-search").addEventListener("input", debounce(() => renderFilteredProducts(false), 180));
-document.getElementById("menu-sort").addEventListener("change", () => renderFilteredProducts(false));
-
-document.getElementById("veg-toggle-btn").addEventListener("click", (e) => {
-  const btn = e.currentTarget;
-  vegOnly = !vegOnly;
-  btn.classList.toggle("active", vegOnly);
-  btn.setAttribute("aria-pressed", String(vegOnly));
-  renderFilteredProducts(false);
-});
 
 document.addEventListener("click", async (e) => {
   const addBtn = e.target.closest(".js-add-item");
