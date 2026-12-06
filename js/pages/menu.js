@@ -21,21 +21,27 @@ let vegOnly = false;
 let loadController = null;
 
 async function initMenuPage() {
-  await initNavbar("/menu");
-  initFooter();
-
   const tableCode = captureTableFromUrl();
   if (tableCode) {
     const banner = document.getElementById("table-qr-banner");
-    banner.textContent = `Table ${tableCode}`;
-    banner.classList.remove("hidden");
+    if (banner) {
+      banner.textContent = `Table ${tableCode}`;
+      banner.classList.remove("hidden");
+    }
   }
 
   const statusPill = document.getElementById("open-status-pill");
-  const openNow = isCafeOpenNow();
-  statusPill.textContent = openNow ? "● Open Now" : "● Closed · Opens 8 AM";
+  if (statusPill) {
+    const openNow = isCafeOpenNow();
+    statusPill.textContent = openNow ? "● Open Now" : "● Closed · Opens 8 AM";
+  }
 
-  await loadInitialMenu();
+  await Promise.all([
+    initNavbar("/menu"),
+    loadInitialMenu()
+  ]);
+  initFooter();
+
   subscribeCart(onCartUpdated);
   await updateBottomCartBar();
 
