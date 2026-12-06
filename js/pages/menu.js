@@ -17,44 +17,46 @@ import { Animations } from "../core/animations.js";
 let allProducts = [];
 let allCategories = [];
 let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
-let searchController = null;
+let vegOnly = false;
+let loadController = null;
 
 async function initMenuPage() {
   await initNavbar("/menu");
   initFooter();
 
-  // Table QR code banner
   const tableCode = captureTableFromUrl();
   if (tableCode) {
     const banner = document.getElementById("table-qr-banner");
-    banner.textContent = `Table ${tableCode} · Dine-in QR Menu`;
+    banner.textContent = `Table ${tableCode}`;
     banner.classList.remove("hidden");
   }
 
-  // Opening status
   const statusPill = document.getElementById("open-status-pill");
   const openNow = isCafeOpenNow();
-  statusPill.textContent = openNow ? "● Open Now · 8:00 AM – 10:30 PM" : "● Closed · Opens 8:00 AM";
+  statusPill.textContent = openNow ? "● Open Now" : "● Closed · Opens 8 AM";
 
   await loadInitialMenu();
-  subscribeCart(refreshProductGridAndBar);
+  subscribeCart(onCartUpdated);
   await updateBottomCartBar();
 }
 
 async function loadInitialMenu() {
   const menuGrid = document.getElementById("menu-grid");
+  if (loadController) loadController.abort();
+  loadController = new AbortController();
+
   try {
     const [catRes, prodRes] = await Promise.all([
-      api.get("/categories"),
-      api.get("/products?limit=all&availableOnly=false")
+      api.get("/categories", { signal: loadController.signal }),
+      api.get("/products?limit=all&availableOnly=false", { signal: loadController.signal })
     ]);
     allCategories = catRes.data.categories || [];
     allProducts = prodRes.data.products || [];
 
     renderCategoryPills();
-    renderPopularSection();
-    await renderFilteredProducts();
+    await renderFilteredProducts(true);
   } catch (err) {
+    if (err.name === "AbortError") return;
     menuGrid.innerHTML = `
       <div class="error-state" style="grid-column:1/-1;">
         <p style="margin-bottom:0.75rem;">Unable to load menu: ${escapeHtml(err.message)}</p>
@@ -67,77 +69,54 @@ async function loadInitialMenu() {
 
 function renderCategoryPills() {
   const nav = document.getElementById("category-nav");
+  const countByCat = {};
+  for (const p of allProducts) {
+    const slug = p.category?.slug;
+    if (slug) countByCat[slug] = (countByCat[slug] || 0) + 1;
+  }
+
   nav.innerHTML = `
-    <button type="button" class="pill-btn ${activeCategory === "all" ? "active" : ""}" data-cat="all">All Items</button>
+    <button type="button" class="pill-btn ${activeCategory === "all" ? "active" : ""}" data-cat="all">
+      All (${allProducts.length})
+    </button>
     ${allCategories
       .map(
         (c) => `
       <button type="button" class="pill-btn ${activeCategory === c.slug ? "active" : ""}" data-cat="${escapeHtml(c.slug)}">
-        ${escapeHtml(c.name)}
+        ${escapeHtml(c.name)} (${countByCat[c.slug] || 0})
       </button>
     `
       )
       .join("")}
   `;
 
-  nav.addEventListener("click", (e) => {
+  nav.onclick = (e) => {
     const btn = e.target.closest(".pill-btn");
     if (!btn) return;
     activeCategory = btn.dataset.cat;
     nav.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    renderFilteredProducts();
-  });
+    renderFilteredProducts(false);
+  };
 }
 
-async function renderPopularSection() {
-  const popular = allProducts.filter((p) => (p.isBestseller || p.isFeatured) && p.isAvailable !== false).slice(0, 4);
-  const section = document.getElementById("popular-section");
-  const grid = document.getElementById("popular-grid");
-  if (!popular.length) {
-    section.classList.add("hidden");
-    return;
-  }
-  const cartItems = await getCartItems();
-  const cartMap = new Map(cartItems.map((i) => [i.product?._id, i]));
-  grid.innerHTML = popular.map((p) => renderProductCard(p, cartMap.get(p._id) || null)).join("");
-  section.classList.remove("hidden");
-}
-
-async function renderFilteredProducts() {
+async function renderFilteredProducts(shouldAnimate = false) {
   const search = document.getElementById("menu-search").value.trim().toLowerCase();
-  const diet = document.getElementById("menu-diet").value;
   const sort = document.getElementById("menu-sort").value;
 
-  // Use AbortController when querying backend search or filter locally if already loaded
-  let list = [...allProducts];
+  let list = allProducts.filter((p) => {
+    if (activeCategory !== "all" && p.category?.slug !== activeCategory) return false;
+    if (vegOnly && p.dietaryType !== "veg" && p.dietaryType !== "vegan") return false;
+    if (search) {
+      const haystack = `${p.name} ${p.description || ""} ${p.category?.name || ""}`.toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
 
-  if (search) {
-    try {
-      if (searchController) searchController.abort();
-      searchController = new AbortController();
-      const params = new URLSearchParams({ limit: "all", search, sort });
-      if (activeCategory !== "all") params.set("category", activeCategory);
-      if (diet) params.set("dietaryType", diet);
-      const res = await api.get(`/products?${params.toString()}`, { signal: searchController.signal });
-      list = res.data.products || [];
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      list = allProducts.filter(
-        (p) => p.name.toLowerCase().includes(search) || (p.description || "").toLowerCase().includes(search)
-      );
-    }
-  } else {
-    if (activeCategory !== "all") {
-      list = list.filter((p) => p.category?.slug === activeCategory);
-    }
-    if (diet) {
-      list = list.filter((p) => p.dietaryType === diet);
-    }
-    if (sort === "price_asc") list.sort((a, b) => a.price - b.price);
-    else if (sort === "price_desc") list.sort((a, b) => b.price - a.price);
-    else list.sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0));
-  }
+  if (sort === "price_asc") list.sort((a, b) => a.price - b.price);
+  else if (sort === "price_desc") list.sort((a, b) => b.price - a.price);
+  else list.sort((a, b) => (b.popularityScore || 0) - (a.popularityScore || 0));
 
   const catObj = allCategories.find((c) => c.slug === activeCategory);
   document.getElementById("active-category-heading").textContent =
@@ -146,18 +125,35 @@ async function renderFilteredProducts() {
 
   const grid = document.getElementById("menu-grid");
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No items matched your search or filters.</div>`;
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <p style="margin-bottom:0.75rem;">No menu items matched your filters.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="reset-menu-filters">Reset Filters</button>
+      </div>
+    `;
+    document.getElementById("reset-menu-filters")?.addEventListener("click", () => {
+      document.getElementById("menu-search").value = "";
+      vegOnly = false;
+      document.getElementById("veg-toggle-btn").classList.remove("active");
+      document.getElementById("veg-toggle-btn").setAttribute("aria-pressed", "false");
+      activeCategory = "all";
+      renderCategoryPills();
+      renderFilteredProducts(false);
+    });
     return;
   }
 
   const cartItems = await getCartItems();
   const cartMap = new Map(cartItems.map((i) => [i.product?._id, i]));
   grid.innerHTML = list.map((p) => renderProductCard(p, cartMap.get(p._id) || null)).join("");
-  Animations.animateCards("#menu-grid .product-card");
+
+  if (shouldAnimate) {
+    Animations.animateCards("#menu-grid .product-card");
+  }
 }
 
-async function refreshProductGridAndBar() {
-  await Promise.all([renderPopularSection(), renderFilteredProducts(), updateBottomCartBar()]);
+async function onCartUpdated() {
+  await Promise.all([renderFilteredProducts(false), updateBottomCartBar()]);
 }
 
 async function updateBottomCartBar() {
@@ -172,30 +168,44 @@ async function updateBottomCartBar() {
   }
 }
 
-document.getElementById("menu-search").addEventListener("input", debounce(renderFilteredProducts, 260));
-document.getElementById("menu-diet").addEventListener("change", renderFilteredProducts);
-document.getElementById("menu-sort").addEventListener("change", renderFilteredProducts);
+document.getElementById("menu-search").addEventListener("input", debounce(() => renderFilteredProducts(false), 180));
+document.getElementById("menu-sort").addEventListener("change", () => renderFilteredProducts(false));
+
+document.getElementById("veg-toggle-btn").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  vegOnly = !vegOnly;
+  btn.classList.toggle("active", vegOnly);
+  btn.setAttribute("aria-pressed", String(vegOnly));
+  renderFilteredProducts(false);
+});
 
 document.addEventListener("click", async (e) => {
   const addBtn = e.target.closest(".js-add-item");
   if (addBtn) {
     const product = allProducts.find((p) => p._id === addBtn.dataset.id);
-    if (!product) return;
+    if (!product || addBtn.disabled) return;
+    addBtn.disabled = true;
     try {
       await addToCart(product, 1, []);
       showToast(`${product.name} added to cart`);
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      addBtn.disabled = false;
     }
     return;
   }
 
   const qtyBtn = e.target.closest(".js-card-qty");
   if (qtyBtn) {
+    if (qtyBtn.disabled) return;
+    qtyBtn.disabled = true;
     try {
       await updateCartQuantity(qtyBtn.dataset.id, Number(qtyBtn.dataset.qty));
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      qtyBtn.disabled = false;
     }
   }
 });

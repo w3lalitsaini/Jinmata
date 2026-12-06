@@ -29,33 +29,36 @@
         <div class="container">
           <div class="menu-brand-row">
             <div>
-              <h1 style="font-size:1.75rem;">Digital Menu</h1>
-              <p style="font-size:0.88rem;color:rgba(250,244,232,0.8);">
-                Freshly brewed coffee, cold-pressed juices &amp; scratch kitchen plates
-              </p>
+              <h1 class="menu-page-title">Digital Menu</h1>
+              <p class="menu-page-sub">Freshly brewed coffee, cold-pressed juices &amp; scratch kitchen</p>
             </div>
-            <span id="open-status-pill" class="menu-status-pill">Checking hours...</span>
+            <div class="menu-meta-badges">
+              <span id="open-status-pill" class="menu-status-pill">Checking hours...</span>
+              <span id="table-qr-banner" class="table-banner hidden"></span>
+            </div>
           </div>
-          <div id="table-qr-banner" class="table-banner hidden"></div>
         </div>
       </section>
 
-      <section class="menu-sticky-bar" aria-label="Menu Filters">
+      <section class="menu-sticky-bar" aria-label="Menu Search and Filters">
         <div class="container menu-controls-stack">
           <div class="menu-search-row">
-            <label for="menu-search" class="sr-only">Search menu items</label>
-            <input id="menu-search" type="search" class="input" placeholder="Search coffee, sandwiches, juices..." />
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <label for="menu-search" class="sr-only">Search menu items</label>
+              <input id="menu-search" type="search" class="input search-input" placeholder="Search coffee, burgers, juices..." />
+            </div>
 
-            <label for="menu-diet" class="sr-only">Filter by dietary preference</label>
-            <select id="menu-diet" class="select">
-              <option value="">All Dietary</option>
-              <option value="veg">Veg</option>
-              <option value="vegan">Vegan</option>
-              <option value="non-veg">Non-Veg</option>
-            </select>
+            <button type="button" id="veg-toggle-btn" class="veg-toggle-btn" aria-pressed="false">
+              <span class="veg-square" aria-hidden="true"></span>
+              Veg Only
+            </button>
 
             <label for="menu-sort" class="sr-only">Sort menu</label>
-            <select id="menu-sort" class="select">
+            <select id="menu-sort" class="select sort-select">
               <option value="popular">Popular</option>
               <option value="price_asc">Price: Low → High</option>
               <option value="price_desc">Price: High → Low</option>
@@ -70,20 +73,16 @@
 
       <section class="menu-section-block">
         <div class="container">
-          <div id="popular-section" class="hidden" style="margin-bottom:2.25rem;">
-            <h2 class="menu-section-title">Popular Right Now</h2>
-            <div id="popular-grid" class="grid-4"></div>
+          <div class="menu-section-header">
+            <h2 id="active-category-heading" class="menu-section-title">Complete Menu</h2>
+            <span id="menu-item-count" class="menu-count"></span>
           </div>
 
-          <h2 class="menu-section-title">
-            <span id="active-category-heading">Complete Menu</span>
-            <span id="menu-item-count" class="menu-count"></span>
-          </h2>
-          <div id="menu-grid" class="grid-4">
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
-            <div class="skeleton"></div>
+          <div id="menu-grid" class="menu-list-grid">
+            <div class="skeleton menu-skeleton"></div>
+            <div class="skeleton menu-skeleton"></div>
+            <div class="skeleton menu-skeleton"></div>
+            <div class="skeleton menu-skeleton"></div>
           </div>
         </div>
       </section>
@@ -91,8 +90,8 @@
 
     <div id="mobile-bottom-cart" class="mobile-bottom-cart hidden" role="region" aria-label="Cart Summary">
       <div>
-        <div style="font-size:0.8rem;color:var(--peach);" id="sticky-cart-count">0 items</div>
-        <div style="font-size:1.05rem;font-weight:700;" id="sticky-cart-total">₹0</div>
+        <div class="sticky-cart-count" id="sticky-cart-count">0 items</div>
+        <div class="sticky-cart-total" id="sticky-cart-total">₹0</div>
       </div>
       <a href="/cart" class="btn btn-accent btn-sm">View Cart →</a>
     </div>
