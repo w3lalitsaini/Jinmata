@@ -81,6 +81,12 @@
   gap: 0.75rem;
 }
 
+@media (max-width: 520px) {
+  .nav-reserve-cta {
+    display: none;
+  }
+}
+
 .icon-btn {
   position: relative;
   width: 40px;

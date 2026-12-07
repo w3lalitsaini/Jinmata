@@ -19,9 +19,8 @@ export async function initNavbar(activePath = window.location.pathname) {
   const links = [
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
-    { href: "/reservation", label: "Reserve Table" },
-    { href: "/gallery", label: "Gallery" },
     { href: "/about", label: "About" },
+    { href: "/gallery", label: "Gallery" },
     { href: "/contact", label: "Contact" }
   ];
 
@@ -41,8 +40,9 @@ export async function initNavbar(activePath = window.location.pathname) {
             .join("")}
         </nav>
         <div class="nav-actions">
+          <a href="/reservation" class="btn btn-accent btn-sm nav-reserve-cta">Book a Table</a>
           <a href="/login" id="nav-auth-link" class="btn btn-outline btn-sm">Sign In</a>
-          <a href="/admin" id="nav-admin-link" class="btn btn-accent btn-sm hidden">Admin</a>
+          <a href="/admin" id="nav-admin-link" class="btn btn-primary btn-sm hidden">Admin</a>
           <button type="button" class="icon-btn" id="open-cart-btn" aria-label="Open Shopping Cart">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="9" cy="21" r="1"></circle>
@@ -60,6 +60,8 @@ export async function initNavbar(activePath = window.location.pathname) {
       </div>
       <div id="mobile-menu" class="mobile-menu hidden">
         ${links.map((l) => `<a href="${l.href}" class="nav-link">${l.label}</a>`).join("")}
+        <a href="/reservation" class="nav-link" style="color:var(--terracotta);font-weight:600;">Book a Table</a>
+        <a href="/track-order" class="nav-link">Track Order</a>
         <a href="/account" class="nav-link">My Account</a>
       </div>
     </header>

@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { key: "customers", href: "/admin/customers", label: "Customers" },
   { key: "coupons", href: "/admin/coupons", label: "Coupons" },
   { key: "gallery", href: "/admin/gallery", label: "Gallery" },
+  { key: "reviews", href: "/admin/reviews", label: "Reviews" },
   { key: "messages", href: "/admin/messages", label: "Messages" },
   { key: "staff", href: "/admin/staff", label: "Staff & Logs" },
   { key: "settings", href: "/admin/settings", label: "CMS Settings" }
@@ -123,6 +124,7 @@ async function initAdmin() {
     else if (page === "customers") await loadCustomers(content);
     else if (page === "coupons") await loadCoupons(content);
     else if (page === "gallery") await loadGallery(content);
+    else if (page === "reviews") await loadReviews(content);
     else if (page === "messages") await loadMessages(content);
     else if (page === "staff") await loadStaff(content);
     else if (page === "settings") await loadSettings(content);
@@ -171,7 +173,41 @@ async function loadOverview(el) {
       <table><thead><tr><th>Order #</th><th>Customer</th><th>Type</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
       <tbody>${recentOrders.map((o) => `<tr><td><strong>${escapeHtml(o.orderNumber)}</strong></td><td>${escapeHtml(o.customerDetails?.name || "-")}</td><td>${escapeHtml(o.orderType)}</td><td>₹${o.pricing?.grandTotal}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml(o.paymentStatus)}</td></tr>`).join("")}</tbody></table>
     </div>
+    <div class="panel">
+      <h3 style="margin-bottom:0.65rem;">Digital QR Menu Code Generator</h3>
+      <p style="font-size:0.86rem;color:var(--stone);margin-bottom:1rem;">Generate printable QR codes pointing directly to your production menu.</p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+        <select id="qr-table-select" class="select" style="max-width:220px;">
+          <option value="">General Menu (/menu)</option>
+          ${Array.from({ length: 20 }, (_, i) => {
+            const code = `T${String(i + 1).padStart(2, "0")}`;
+            return `<option value="${code}">Table ${code} (/menu?table=${code})</option>`;
+          }).join("")}
+        </select>
+        <button type="button" id="qr-gen-btn" class="btn btn-accent btn-sm">Generate QR</button>
+        <a id="qr-download-link" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" download="shayam-cafe-menu-qr.png" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download QR PNG</a>
+      </div>
+      <div style="margin-top:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+        <img id="qr-preview-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" alt="Shayam Cafe QR Code" width="160" height="160" style="border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;" />
+        <div>
+          <strong id="qr-url-label" style="font-size:0.88rem;word-break:break-all;">https://shayam-cafe.vercel.app/menu</strong>
+        </div>
+      </div>
+    </div>
   `;
+
+  document.getElementById("qr-gen-btn").onclick = () => {
+    const tbl = document.getElementById("qr-table-select").value;
+    const targetUrl = tbl
+      ? `https://shayam-cafe.vercel.app/menu?table=${encodeURIComponent(tbl)}`
+      : "https://shayam-cafe.vercel.app/menu";
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(targetUrl)}`;
+    document.getElementById("qr-preview-img").src = qrSrc;
+    document.getElementById("qr-url-label").textContent = targetUrl;
+    const dl = document.getElementById("qr-download-link");
+    dl.href = qrSrc;
+    dl.download = tbl ? `shayam-cafe-table-${tbl}-qr.png` : "shayam-cafe-menu-qr.png";
+  };
 }
 
 async function loadOrders(el) {
@@ -488,6 +524,48 @@ async function loadMessages(el) {
       <tbody>${msgs.map((m) => `<tr><td>${escapeHtml(m.name)}<br><small>${escapeHtml(m.email)}</small></td><td>${escapeHtml(m.subject)}</td><td>${escapeHtml(m.message)}</td><td>${new Date(m.createdAt).toLocaleString()}</td></tr>`).join("")}</tbody></table>
     </div>
   `;
+}
+
+async function loadReviews(el) {
+  const res = await api.get("/admin/reviews");
+  const reviews = res.data.reviews || [];
+  el.innerHTML = `
+    <div class="panel table-wrap">
+      <table><thead><tr><th>Guest</th><th>Rating</th><th>Comment</th><th>Visible</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${reviews
+          .map(
+            (r) => `
+          <tr>
+            <td>${escapeHtml(r.customerName)}</td>
+            <td>${"★".repeat(r.rating)}</td>
+            <td>${escapeHtml(r.comment)}</td>
+            <td>${r.isApproved ? "Approved" : "Hidden"}</td>
+            <td style="display:flex;gap:0.4rem;">
+              <button type="button" class="btn btn-primary btn-sm js-tog-rev" data-id="${r._id}">${r.isApproved ? "Hide" : "Approve"}</button>
+              <button type="button" class="btn btn-danger btn-sm js-del-rev" data-id="${r._id}">Delete</button>
+            </td>
+          </tr>
+        `
+          )
+          .join("")}
+      </tbody></table>
+    </div>
+  `;
+  el.querySelectorAll(".js-tog-rev").forEach((b) => {
+    b.onclick = async () => {
+      await api.put(`/admin/reviews/${b.dataset.id}/toggle`, {});
+      showToast("Review visibility updated");
+      loadReviews(el);
+    };
+  });
+  el.querySelectorAll(".js-del-rev").forEach((b) => {
+    b.onclick = async () => {
+      await api.delete(`/admin/reviews/${b.dataset.id}`);
+      showToast("Review deleted");
+      loadReviews(el);
+    };
+  });
 }
 
 async function loadStaff(el) {

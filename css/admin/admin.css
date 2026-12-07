@@ -1,12 +1,12 @@
 :root {
-  --espresso: #2c1b12;
-  --coffee: #5f3d2f;
-  --cream: #faf4e8;
-  --terracotta: #c86d51;
-  --surface: #ffffff;
-  --bg: #f5f2ec;
-  --border: rgba(44, 27, 18, 0.12);
-  --stone: #6e655f;
+  --espresso: #30221C;
+  --coffee: #6B4534;
+  --cream: #F7F3EB;
+  --terracotta: #B96C4D;
+  --surface: #FFFFFF;
+  --bg: #F7F3EB;
+  --border: rgba(48, 34, 28, 0.12);
+  --stone: #77716B;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

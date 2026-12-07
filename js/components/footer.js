@@ -12,18 +12,20 @@ export async function initFooter() {
         <div class="footer-grid">
           <div>
             <h2 class="brand" style="color:var(--cream);margin-bottom:0.65rem;">Shayam <span>Cafe</span></h2>
-            <p style="font-size:0.9rem;color:rgba(250,244,232,0.75);">
-              A neighborhood sanctuary for specialty coffee, cold-pressed juices, and warm hospitality.
+            <p style="font-size:0.9rem;color:rgba(247,243,235,0.78);">
+              A neighborhood sanctuary for specialty coffee, cold-pressed juices, and freshly prepared plates.
             </p>
+            <div id="footer-social-links" style="display:flex;gap:0.85rem;margin-top:0.85rem;font-size:0.86rem;"></div>
           </div>
           <div>
             <h3>Explore</h3>
             <ul>
               <li><a href="/">Home</a></li>
               <li><a href="/menu">Digital Menu</a></li>
-              <li><a href="/reservation">Reserve Table</a></li>
-              <li><a href="/gallery">Gallery</a></li>
+              <li><a href="/reservation">Book a Table</a></li>
+              <li><a href="/track-order">Track Order</a></li>
               <li><a href="/about">Our Story</a></li>
+              <li><a href="/gallery">Gallery</a></li>
               <li><a href="/contact">Contact</a></li>
             </ul>
           </div>
@@ -37,13 +39,15 @@ export async function initFooter() {
             </ul>
           </div>
           <div>
-            <h3>Newsletter</h3>
-            <p style="font-size:0.85rem;margin-bottom:0.75rem;color:rgba(250,244,232,0.75);">
-              Seasonal blends, tasting nights, and member offers.
-            </p>
+            <h3>Policies &amp; Newsletter</h3>
+            <ul style="margin-bottom:1rem;">
+              <li><a href="/privacy-policy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms &amp; Conditions</a></li>
+              <li><a href="/refund-policy">Refund &amp; Cancellation</a></li>
+            </ul>
             <form id="footer-newsletter-form" class="form-stack" style="gap:0.5rem;">
               <label for="newsletter-email" class="sr-only">Email address</label>
-              <input id="newsletter-email" type="email" name="email" placeholder="Your email address" required class="input" />
+              <input id="newsletter-email" type="email" name="email" placeholder="Email for seasonal updates" required class="input" />
               <button type="submit" class="btn btn-accent btn-sm">Subscribe</button>
             </form>
           </div>
@@ -76,6 +80,13 @@ export async function initFooter() {
         <li>${escapeHtml(s.contact.businessEmail)}</li>
         <li>${escapeHtml(s.contact.openingHours)}</li>
       `;
+    }
+    if (s?.socials) {
+      const soc = [];
+      if (s.socials.instagram) soc.push(`<a href="${escapeHtml(s.socials.instagram)}" target="_blank" rel="noopener noreferrer">Instagram</a>`);
+      if (s.socials.facebook) soc.push(`<a href="${escapeHtml(s.socials.facebook)}" target="_blank" rel="noopener noreferrer">Facebook</a>`);
+      if (s.socials.twitter) soc.push(`<a href="${escapeHtml(s.socials.twitter)}" target="_blank" rel="noopener noreferrer">X / Twitter</a>`);
+      document.getElementById("footer-social-links").innerHTML = soc.join(" · ");
     }
     if (s?.cafeName) {
       document.getElementById("footer-brand-copy").textContent = s.cafeName;

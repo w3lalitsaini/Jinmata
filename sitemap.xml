@@ -3,7 +3,11 @@
   <url><loc>https://shayam-cafe.vercel.app/</loc><priority>1.0</priority></url>
   <url><loc>https://shayam-cafe.vercel.app/menu</loc><priority>0.95</priority></url>
   <url><loc>https://shayam-cafe.vercel.app/reservation</loc><priority>0.8</priority></url>
+  <url><loc>https://shayam-cafe.vercel.app/track-order</loc><priority>0.75</priority></url>
   <url><loc>https://shayam-cafe.vercel.app/gallery</loc><priority>0.75</priority></url>
   <url><loc>https://shayam-cafe.vercel.app/about</loc><priority>0.7</priority></url>
   <url><loc>https://shayam-cafe.vercel.app/contact</loc><priority>0.7</priority></url>
+  <url><loc>https://shayam-cafe.vercel.app/privacy-policy</loc><priority>0.3</priority></url>
+  <url><loc>https://shayam-cafe.vercel.app/terms</loc><priority>0.3</priority></url>
+  <url><loc>https://shayam-cafe.vercel.app/refund-policy</loc><priority>0.3</priority></url>
 </urlset>

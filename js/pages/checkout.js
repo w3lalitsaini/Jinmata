@@ -132,6 +132,7 @@ async function initCheckout() {
           address: f.address.value
         },
         orderType: f.orderType.value,
+        tableCode: f.orderType.value === "dine-in" ? tableCode : "",
         orderNotes: f.orderNotes.value,
         paymentMethod: f.paymentMethod.value,
         couponCode,
@@ -165,7 +166,7 @@ async function initCheckout() {
               await clearCart();
               sessionStorage.removeItem("sc_coupon");
               showToast(`Order ${order.orderNumber} confirmed!`);
-              window.location.href = `/account/orders/${order._id}`;
+              window.location.href = `/order-success?order=${encodeURIComponent(order.orderNumber)}&type=${encodeURIComponent(order.orderType)}&total=${encodeURIComponent(order.pricing.grandTotal)}&payment=razorpay`;
             } catch (verErr) {
               showToast(verErr.message, "error");
             }
@@ -176,7 +177,7 @@ async function initCheckout() {
         await clearCart();
         sessionStorage.removeItem("sc_coupon");
         showToast(`Order ${order.orderNumber} confirmed!`);
-        window.location.href = user ? `/account/orders/${order._id}` : "/menu";
+        window.location.href = `/order-success?order=${encodeURIComponent(order.orderNumber)}&type=${encodeURIComponent(order.orderType)}&total=${encodeURIComponent(order.pricing.grandTotal)}&payment=cod`;
       }
     } catch (err) {
       showToast(err.message, "error");
