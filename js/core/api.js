@@ -11,7 +11,8 @@ function updateLoadingIndicator(delta) {
 }
 
 async function executeFetch(path, options = {}, retries = 0) {
-  updateLoadingIndicator(1);
+  const isMutation = Boolean(options.method && options.method !== "GET");
+  if (isMutation) updateLoadingIndicator(1);
   const isFormData = options.body instanceof FormData;
   const headers = isFormData
     ? { ...(options.headers || {}) }
@@ -50,7 +51,7 @@ async function executeFetch(path, options = {}, retries = 0) {
     }
     throw err;
   } finally {
-    updateLoadingIndicator(-1);
+    if (isMutation) updateLoadingIndicator(-1);
   }
 }
 

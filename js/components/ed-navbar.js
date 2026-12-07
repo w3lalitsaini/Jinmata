@@ -29,7 +29,7 @@ export async function initEdNavbar(activePath = window.location.pathname) {
   mount.innerHTML = `
     <div id="ed-top-loader" class="ed-top-loader hidden" aria-hidden="true"></div>
     <div id="announcement-bar" class="ed-ticker">
-      Freshly brewed single-origin coffee &amp; scratch kitchen plates daily · Jaipur
+      Welcome to Shayam Cafe, Near CLC, Piprali Road, Sikar — Open daily 8:00 AM – 10:30 PM · Call/WhatsApp: 9887374746
     </div>
     <header id="navbar" class="ed-navbar">
       <div class="ed-nav-inner">
@@ -72,7 +72,7 @@ export async function initEdNavbar(activePath = window.location.pathname) {
         <a href="/reservation" style="color:var(--accent-secondary);">Book a Table</a>
         <a href="/account">My Account</a>
       </nav>
-      <div style="font-size:0.82rem;color:rgba(245,241,232,0.65);">SHAYAM CAFE · JAIPUR</div>
+      <div style="font-size:0.82rem;color:rgba(245,241,232,0.65);">SHAYAM CAFE · SIKAR</div>
     </div>
 
     <div id="cart-overlay" class="overlay hidden"></div>

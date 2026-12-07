@@ -55,8 +55,8 @@ export async function initEdFooter() {
           <div>
             <h3>Visit</h3>
             <ul id="footer-visit-list">
-              <li>123 Heritage Lane, C-Scheme, Jaipur</li>
-              <li>+91 98765 43210</li>
+              <li>Near CLC, Piprali Road, Sikar, Rajasthan 332001</li>
+              <li>9887374746</li>
               <li>hello@shayamcafe.com</li>
               <li>Mon - Sun: 8:00 AM - 10:30 PM</li>
             </ul>
@@ -82,7 +82,7 @@ export async function initEdFooter() {
         <div id="footer-external-platforms" class="ed-platforms-bar hidden"></div>
         <div class="ed-footer-bottom">
           <span>© ${new Date().getFullYear()} <span id="footer-brand-copy">SHAYAM CAFE. All rights reserved.</span></span>
-          <span id="footer-location-label">Jaipur, Rajasthan</span>
+          <span id="footer-location-label">Sikar, Rajasthan</span>
         </div>
       </div>
     </footer>

@@ -33,7 +33,7 @@ async function initCheckout() {
     enableDelivery: true,
     enableDineIn: true,
     enableCOD: true,
-    enableRazorpay: true
+    enableRazorpay: false
   };
 
   const tableCode = getTableCode();
