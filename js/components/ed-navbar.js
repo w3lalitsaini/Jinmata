@@ -1,5 +1,7 @@
 import { api } from "../core/api.js";
 import { getCurrentUser } from "../core/auth.js";
+import { fetchSiteSettings, applyGlobalBranding } from "../core/cms.js";
+import { applyDynamicSeo } from "../core/seo.js";
 import {
   syncCart,
   subscribeCart,
@@ -173,21 +175,22 @@ export async function initEdNavbar(activePath = window.location.pathname) {
   subscribeCart(renderDrawer);
   await syncCart();
 
-  const [user, settingsRes] = await Promise.all([
+  const [user, siteSettings] = await Promise.all([
     getCurrentUser(),
-    api.get("/settings").catch(() => null)
+    fetchSiteSettings().catch(() => null)
   ]);
 
   if (user) {
     const authLink = document.getElementById("nav-auth-link");
     authLink.href = "/account";
     authLink.textContent = user.name.split(" ")[0];
-    if (["staff", "manager", "admin", "super_admin"].includes(user.role)) {
+    if (["staff", "manager", "admin", "super_admin", "content_manager", "order_manager", "marketing_manager", "viewer"].includes(user.role)) {
       document.getElementById("nav-admin-link").classList.remove("hidden");
     }
   }
 
-  if (settingsRes?.data?.settings?.announcementText) {
-    document.getElementById("announcement-bar").textContent = settingsRes.data.settings.announcementText;
+  if (siteSettings) {
+    applyGlobalBranding(siteSettings);
   }
+  applyDynamicSeo(activePath);
 }

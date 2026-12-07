@@ -6,6 +6,23 @@ import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
 
 const root = document.getElementById("admin-root");
 const page = root.dataset.page;
+let hasUnsavedChanges = false;
+
+window.addEventListener("beforeunload", (e) => {
+  if (!hasUnsavedChanges) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.closest("#admin-content form, #admin-modal form")) {
+    hasUnsavedChanges = true;
+  }
+});
+
+document.addEventListener("submit", () => {
+  hasUnsavedChanges = false;
+});
 
 const NAV_LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
@@ -21,6 +38,13 @@ const NAV_LINKS = [
   { key: "reviews", href: "/admin/reviews", label: "Reviews" },
   { key: "messages", href: "/admin/messages", label: "Messages" },
   { key: "staff", href: "/admin/staff", label: "Staff & Logs" },
+  { key: "homepage", href: "/admin/homepage", label: "Homepage Builder" },
+  { key: "about", href: "/admin/about", label: "About Page" },
+  { key: "footer", href: "/admin/footer", label: "Footer & Platforms" },
+  { key: "legal", href: "/admin/legal", label: "Legal Pages" },
+  { key: "seo", href: "/admin/seo", label: "SEO & Favicons" },
+  { key: "media", href: "/admin/media", label: "Media Library" },
+  { key: "pages", href: "/admin/pages", label: "Page Builder" },
   { key: "settings", href: "/admin/settings", label: "CMS Settings" }
 ];
 
@@ -99,18 +123,88 @@ function renderShell(user, title) {
         </div>
       </aside>
       <main class="admin-main">
-        <header class="topbar"><h2>${escapeHtml(title)}</h2></header>
+        <header class="topbar" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--stone);">Admin / ${escapeHtml(title)}</div>
+            <h2>${escapeHtml(title)}</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;position:relative;">
+            <input type="search" id="admin-global-search" placeholder="Search orders, items, pages..." class="input" style="width:220px;padding:0.4rem 0.7rem;" />
+            <div id="admin-search-results" class="panel hidden" style="position:absolute;top:105%;left:0;width:300px;z-index:80;padding:0.5rem;max-height:280px;overflow-y:auto;"></div>
+            <select id="admin-quick-action" class="select" style="width:auto;padding:0.4rem 0.65rem;" aria-label="Quick Actions">
+              <option value="">Quick Actions...</option>
+              <option value="/admin/products">Add / Edit Product</option>
+              <option value="/admin/media">Upload Media</option>
+              <option value="/admin/homepage">Edit Homepage</option>
+              <option value="/admin/footer">Edit Footer &amp; Links</option>
+              <option value="/admin/seo">Edit SEO &amp; Favicons</option>
+              <option value="/admin/orders">View Pending Orders</option>
+            </select>
+            <button type="button" id="admin-notif-btn" class="btn btn-outline btn-sm">Alerts <span id="admin-notif-badge" class="badge">0</span></button>
+          </div>
+        </header>
         <section id="admin-content" class="admin-content">Loading...</section>
       </main>
     </div>
   `;
   document.getElementById("admin-logout").onclick = () => logoutUser("/admin");
+
+  document.getElementById("admin-quick-action").onchange = (e) => {
+    if (e.target.value) window.location.href = e.target.value;
+  };
+
+  let searchTimer = null;
+  const searchInput = document.getElementById("admin-global-search");
+  const searchBox = document.getElementById("admin-search-results");
+  searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    const q = searchInput.value.trim();
+    if (!q) {
+      searchBox.classList.add("hidden");
+      return;
+    }
+    searchTimer = setTimeout(async () => {
+      try {
+        const res = await api.get(`/admin/search?q=${encodeURIComponent(q)}`);
+        const items = res.data.results || [];
+        searchBox.innerHTML = items.length
+          ? items.map((r) => `<a href="${r.href}" style="display:block;padding:0.4rem;border-bottom:1px solid #eee;font-size:0.84rem;"><strong>[${escapeHtml(r.type)}]</strong> ${escapeHtml(r.label)}</a>`).join("")
+          : `<div style="padding:0.4rem;font-size:0.84rem;color:var(--stone);">No matches</div>`;
+        searchBox.classList.remove("hidden");
+      } catch {
+        searchBox.classList.add("hidden");
+      }
+    }, 250);
+  });
+
+  api.get("/admin/notifications").then((res) => {
+    const count = res.data.unreadCount || 0;
+    const badge = document.getElementById("admin-notif-badge");
+    if (badge) badge.textContent = String(count);
+    document.getElementById("admin-notif-btn").onclick = () => {
+      const list = res.data.notifications || [];
+      openAdminModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h3>Admin Notifications (${count} unread)</h3>
+          <button type="button" id="notif-read-all" class="btn btn-outline btn-sm">Mark All Read</button>
+        </div>
+        ${list.length ? list.map((n) => `<div style="padding:0.55rem;border-bottom:1px solid #eee;"><strong>${escapeHtml(n.title)}</strong><p style="font-size:0.84rem;color:var(--stone);">${escapeHtml(n.message)}</p></div>`).join("") : "<p>No notifications.</p>"}
+      `);
+      document.getElementById("notif-read-all").onclick = async () => {
+        await api.patch("/admin/notifications/all/read");
+        if (badge) badge.textContent = "0";
+        closeAdminModal();
+        showToast("Notifications marked as read");
+      };
+    };
+  }).catch(() => {});
+
   return document.getElementById("admin-content");
 }
 
 async function initAdmin() {
   const user = await getCurrentUser(true);
-  if (!user || !["staff", "manager", "admin", "super_admin"].includes(user.role)) {
+  if (!user || !["staff", "manager", "admin", "super_admin", "content_manager", "order_manager", "marketing_manager", "viewer"].includes(user.role)) {
     renderLoginGate();
     return;
   }
@@ -132,6 +226,13 @@ async function initAdmin() {
     else if (page === "reviews") await loadReviews(content);
     else if (page === "messages") await loadMessages(content);
     else if (page === "staff") await loadStaff(content);
+    else if (page === "homepage") await loadHomepageBuilder(content);
+    else if (page === "about") await loadAboutCms(content);
+    else if (page === "footer") await loadFooterCms(content);
+    else if (page === "legal") await loadLegalCms(content);
+    else if (page === "seo") await loadSeoManager(content);
+    else if (page === "media") await loadMediaLibrary(content);
+    else if (page === "pages") await loadPageBuilder(content);
     else if (page === "settings") await loadSettings(content);
   } catch (err) {
     content.innerHTML = `<div class="panel" style="color:#c62828;">${escapeHtml(err.message)}</div>`;
@@ -139,80 +240,191 @@ async function initAdmin() {
 }
 
 async function loadOverview(el) {
-  const res = await api.get("/admin/dashboard");
-  const { summary, bestSellers, recentOrders, revenueChart } = res.data;
-  const maxRev = Math.max(1, ...revenueChart.map((d) => d.revenue));
+  let activePreset = "30d";
+  let fromDate = "";
+  let toDate = "";
+  const chartInstances = [];
 
-  el.innerHTML = `
-    <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">₹${summary.totalRevenue}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value">${summary.totalOrders}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Pending Orders</div><div class="kpi-value">${summary.pendingOrders}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-value">${summary.completedOrders}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Customers</div><div class="kpi-value">${summary.totalCustomers}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Active Reservations</div><div class="kpi-value">${summary.activeReservations}</div></div>
-    </div>
-    <div class="grid-2">
-      <div class="panel">
-        <h3>Revenue Trend</h3>
-        <div class="chart-bars">
-          ${
-            revenueChart.length
-              ? revenueChart
-                  .map(
-                    (d) => `<div class="chart-bar-col" title="${d._id}: ₹${d.revenue}"><div class="chart-bar" style="height:${Math.round((d.revenue / maxRev) * 100)}%;"></div><span class="chart-label">${d._id.slice(5)}</span></div>`
-                  )
-                  .join("")
-              : "<p>No revenue data yet.</p>"
-          }
+  async function renderDashboard() {
+    while (chartInstances.length) {
+      chartInstances.pop()?.destroy?.();
+    }
+    const res = await api.get(
+      `/admin/analytics?preset=${encodeURIComponent(activePreset)}&from=${encodeURIComponent(fromDate)}&to=${encodeURIComponent(toDate)}`
+    );
+    const { kpis, charts, activity } = res.data;
+
+    el.innerHTML = `
+      <div class="panel" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
+        <strong>Period:</strong>
+        ${[
+          ["today", "Today"],
+          ["yesterday", "Yesterday"],
+          ["7d", "Last 7 Days"],
+          ["30d", "Last 30 Days"],
+          ["this_month", "This Month"],
+          ["prev_month", "Previous Month"]
+        ]
+          .map(
+            ([k, label]) =>
+              `<button type="button" class="btn btn-sm ${activePreset === k ? "btn-primary" : "btn-outline"} js-an-preset" data-preset="${k}">${label}</button>`
+          )
+          .join("")}
+        <input type="date" id="an-from" value="${escapeHtml(fromDate)}" class="input" style="max-width:145px;" />
+        <input type="date" id="an-to" value="${escapeHtml(toDate)}" class="input" style="max-width:145px;" />
+        <button type="button" id="an-custom-btn" class="btn btn-accent btn-sm">Apply Custom</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">₹${kpis.totalRevenue}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Today's Revenue</div><div class="kpi-value">₹${kpis.todayRevenue}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value">${kpis.totalOrders}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Today's Orders</div><div class="kpi-value">${kpis.todayOrders}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Orders</div><div class="kpi-value">${kpis.pendingOrders}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Completed Orders</div><div class="kpi-value">${kpis.completedOrders}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Customers</div><div class="kpi-value">${kpis.totalCustomers}</div></div>
+        <div class="kpi-card"><div class="kpi-label">New Customers</div><div class="kpi-value">${kpis.newCustomers}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Avg Order Value</div><div class="kpi-value">₹${kpis.averageOrderValue}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Active Products</div><div class="kpi-value">${kpis.activeProducts}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Reservations</div><div class="kpi-value">${kpis.reservations}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Payments</div><div class="kpi-value">${kpis.pendingPayments}</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div class="panel"><h3>Revenue &amp; Orders Over Time</h3><canvas id="chart-rev" height="140"></canvas></div>
+        <div class="panel"><h3>Best-Selling Products</h3><canvas id="chart-prod" height="140"></canvas></div>
+        <div class="panel"><h3>Order Status Distribution</h3><canvas id="chart-status" height="140"></canvas></div>
+        <div class="panel"><h3>Payment Method Distribution</h3><canvas id="chart-pay" height="140"></canvas></div>
+        <div class="panel"><h3>Category Revenue</h3><canvas id="chart-cat" height="140"></canvas></div>
+        <div class="panel"><h3>New Customers &amp; Reservations</h3><canvas id="chart-growth" height="140"></canvas></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div class="panel table-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <h3>Latest Orders</h3>
+            <a href="/admin/orders" class="btn btn-outline btn-sm">All Orders →</a>
+          </div>
+          <table><thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>${(activity.recentOrders || []).map((o) => `<tr><td><strong>${escapeHtml(o.orderNumber)}</strong></td><td>${escapeHtml(o.customerDetails?.name || "-")}</td><td>₹${o.totalAmount}</td><td>${escapeHtml(o.orderStatus)}</td></tr>`).join("") || "<tr><td colspan='4'>No orders yet.</td></tr>"}</tbody></table>
+        </div>
+        <div class="panel table-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <h3>Recent Admin &amp; Email Alerts</h3>
+            <a href="/admin/email-logs" class="btn btn-outline btn-sm">Email Logs →</a>
+          </div>
+          <table><thead><tr><th>Event</th><th>Details</th></tr></thead>
+          <tbody>
+            ${(activity.failedEmails || []).map((e) => `<tr><td><span class="badge" style="background:#ffebee;color:#b71c1c;">Email Failed</span></td><td>${escapeHtml(e.recipient)}: ${escapeHtml(e.errorMessage || "Error")}</td></tr>`).join("")}
+            ${(activity.recentActivities || []).map((a) => `<tr><td>${escapeHtml(a.action)}</td><td>${escapeHtml(a.staffUser?.name || "Admin")}: ${escapeHtml(a.details || a.resourceType)}</td></tr>`).join("")}
+          </tbody></table>
         </div>
       </div>
+
       <div class="panel">
-        <h3>Best-Selling Products</h3>
-        <table><thead><tr><th>Item</th><th>Price</th><th>Orders</th></tr></thead>
-        <tbody>${bestSellers.map((p) => `<tr><td>${escapeHtml(p.name)}</td><td>₹${p.price}</td><td>${p.popularityScore}</td></tr>`).join("")}</tbody></table>
-      </div>
-    </div>
-    <div class="panel table-wrap">
-      <h3>Recent Orders</h3>
-      <table><thead><tr><th>Order #</th><th>Customer</th><th>Type</th><th>Total</th><th>Status</th><th>Payment</th></tr></thead>
-      <tbody>${recentOrders.map((o) => `<tr><td><strong>${escapeHtml(o.orderNumber)}</strong></td><td>${escapeHtml(o.customerDetails?.name || "-")}</td><td>${escapeHtml(o.orderType)}</td><td>₹${o.pricing?.grandTotal}</td><td>${escapeHtml(o.status)}</td><td>${escapeHtml(o.paymentStatus)}</td></tr>`).join("")}</tbody></table>
-    </div>
-    <div class="panel">
-      <h3 style="margin-bottom:0.65rem;">Digital QR Menu Code Generator</h3>
-      <p style="font-size:0.86rem;color:var(--stone);margin-bottom:1rem;">Generate printable QR codes pointing directly to your production menu.</p>
-      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-        <select id="qr-table-select" class="select" style="max-width:220px;">
-          <option value="">General Menu (/menu)</option>
-          ${Array.from({ length: 20 }, (_, i) => {
-            const code = `T${String(i + 1).padStart(2, "0")}`;
-            return `<option value="${code}">Table ${code} (/menu?table=${code})</option>`;
-          }).join("")}
-        </select>
-        <button type="button" id="qr-gen-btn" class="btn btn-accent btn-sm">Generate QR</button>
-        <a id="qr-download-link" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" download="shayam-cafe-menu-qr.png" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download QR PNG</a>
-      </div>
-      <div style="margin-top:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
-        <img id="qr-preview-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" alt="Shayam Cafe QR Code" width="160" height="160" style="border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;" />
-        <div>
-          <strong id="qr-url-label" style="font-size:0.88rem;word-break:break-all;">https://shayam-cafe.vercel.app/menu</strong>
+        <h3 style="margin-bottom:0.65rem;">Digital QR Menu Code Generator</h3>
+        <p style="font-size:0.86rem;color:var(--stone);margin-bottom:1rem;">Generate printable QR codes pointing directly to your production menu.</p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+          <select id="qr-table-select" class="select" style="max-width:220px;">
+            <option value="">General Menu (/menu)</option>
+            ${Array.from({ length: 20 }, (_, i) => {
+              const code = `T${String(i + 1).padStart(2, "0")}`;
+              return `<option value="${code}">Table ${code} (/menu?table=${code})</option>`;
+            }).join("")}
+          </select>
+          <button type="button" id="qr-gen-btn" class="btn btn-accent btn-sm">Generate QR</button>
+          <a id="qr-download-link" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" download="shayam-cafe-menu-qr.png" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download QR PNG</a>
+        </div>
+        <div style="margin-top:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+          <img id="qr-preview-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" alt="Shayam Cafe QR Code" width="160" height="160" style="border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;" />
+          <div><strong id="qr-url-label" style="font-size:0.88rem;word-break:break-all;">https://shayam-cafe.vercel.app/menu</strong></div>
         </div>
       </div>
-    </div>
-  `;
+    `;
 
-  document.getElementById("qr-gen-btn").onclick = () => {
-    const tbl = document.getElementById("qr-table-select").value;
-    const targetUrl = tbl
-      ? `https://shayam-cafe.vercel.app/menu?table=${encodeURIComponent(tbl)}`
-      : "https://shayam-cafe.vercel.app/menu";
-    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(targetUrl)}`;
-    document.getElementById("qr-preview-img").src = qrSrc;
-    document.getElementById("qr-url-label").textContent = targetUrl;
-    const dl = document.getElementById("qr-download-link");
-    dl.href = qrSrc;
-    dl.download = tbl ? `shayam-cafe-table-${tbl}-qr.png` : "shayam-cafe-menu-qr.png";
-  };
+    el.querySelectorAll(".js-an-preset").forEach((b) => {
+      b.onclick = () => {
+        activePreset = b.dataset.preset;
+        renderDashboard();
+      };
+    });
+    document.getElementById("an-custom-btn").onclick = () => {
+      fromDate = document.getElementById("an-from").value;
+      toDate = document.getElementById("an-to").value;
+      if (!fromDate || !toDate) return showToast("Select both start and end dates", "error");
+      activePreset = "custom";
+      renderDashboard();
+    };
+
+    if (window.Chart) {
+      const mk = (id, cfg) => {
+        const ctx = document.getElementById(id);
+        if (ctx) chartInstances.push(new window.Chart(ctx, cfg));
+      };
+      mk("chart-rev", {
+        type: "line",
+        data: {
+          labels: (charts.revenueOverTime || []).map((d) => d._id),
+          datasets: [{ label: "Revenue (₹)", data: (charts.revenueOverTime || []).map((d) => d.revenue), borderColor: "#e65336", tension: 0.25 }]
+        }
+      });
+      mk("chart-prod", {
+        type: "bar",
+        data: {
+          labels: (charts.bestSellingProducts || []).map((p) => p._id),
+          datasets: [{ label: "Units Sold", data: (charts.bestSellingProducts || []).map((p) => p.quantity), backgroundColor: "#171714" }]
+        }
+      });
+      mk("chart-status", {
+        type: "doughnut",
+        data: {
+          labels: (charts.orderStatusDistribution || []).map((s) => s._id),
+          datasets: [{ data: (charts.orderStatusDistribution || []).map((s) => s.count), backgroundColor: ["#e65336", "#eacb72", "#171714", "#74716a", "#2e7d32", "#1565c0"] }]
+        }
+      });
+      mk("chart-pay", {
+        type: "pie",
+        data: {
+          labels: (charts.paymentMethodDistribution || []).map((p) => p._id || "other"),
+          datasets: [{ data: (charts.paymentMethodDistribution || []).map((p) => p.count), backgroundColor: ["#171714", "#e65336", "#eacb72"] }]
+        }
+      });
+      mk("chart-cat", {
+        type: "bar",
+        data: {
+          labels: (charts.bestPerformingCategories || []).map((c) => c._id),
+          datasets: [{ label: "Revenue (₹)", data: (charts.bestPerformingCategories || []).map((c) => c.revenue), backgroundColor: "#eacb72" }]
+        }
+      });
+      mk("chart-growth", {
+        type: "bar",
+        data: {
+          labels: (charts.customersOverTime || []).map((c) => c._id),
+          datasets: [{ label: "New Customers", data: (charts.customersOverTime || []).map((c) => c.count), backgroundColor: "#2e7d32" }]
+        }
+      });
+    }
+
+    const qrSelect = document.getElementById("qr-table-select");
+    const qrGen = document.getElementById("qr-gen-btn");
+    const qrImg = document.getElementById("qr-preview-img");
+    const qrDl = document.getElementById("qr-download-link");
+    const qrLabel = document.getElementById("qr-url-label");
+    if (qrGen) {
+      qrGen.onclick = () => {
+        const table = qrSelect.value;
+        const targetUrl = table
+          ? `https://shayam-cafe.vercel.app/menu?table=${encodeURIComponent(table)}`
+          : "https://shayam-cafe.vercel.app/menu";
+        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(targetUrl)}`;
+        qrImg.src = qrApi;
+        qrDl.href = qrApi;
+        qrLabel.textContent = targetUrl;
+      };
+    }
+  }
+
+  await renderDashboard();
 }
 
 async function loadOrders(el) {
@@ -503,36 +715,159 @@ async function loadCoupons(el) {
 }
 
 async function loadGallery(el) {
-  const res = await api.get("/gallery?includeHidden=true");
+  const res = await api.get("/admin/cms/gallery");
   const items = res.data.items || [];
+  const categories = res.data.categories || [];
+  const catOptions = categories.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+
   el.innerHTML = `
-    <form id="gal-form" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.65rem;">
-      <input type="text" name="title" required placeholder="Title" class="input" />
-      <select name="category" class="select"><option>Ambiance</option><option>Coffee</option><option>Food</option><option>Events</option></select>
-      <input type="text" name="imageUrl" placeholder="Image URL" class="input" />
-      <input type="file" name="imageFile" accept="image/*" class="input" />
-      <button type="submit" class="btn btn-accent">Add Image</button>
-    </form>
+    <div class="panel" style="margin-bottom:1rem;">
+      <h3>Upload Gallery Images (Single or Multiple)</h3>
+      <form id="gal-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.65rem;margin-top:0.75rem;">
+        <input type="text" name="title" placeholder="Title (or base title)" class="input" />
+        <input type="text" name="altText" placeholder="Alt Text (SEO)" class="input" />
+        <input type="text" name="caption" placeholder="Short Caption" class="input" />
+        <select name="category" class="select">${catOptions || "<option>Ambiance</option>"}</select>
+        <input type="text" name="imageUrl" placeholder="Or Image URL" class="input" />
+        <input type="file" name="imageFiles" accept="image/*" multiple class="input" />
+        <select name="status" class="select"><option value="published">Published</option><option value="draft">Draft</option></select>
+        <label style="display:flex;align-items:center;gap:0.4rem;"><input type="checkbox" name="isFeatured" /> Featured</label>
+        <button type="submit" class="btn btn-accent">Upload Image(s)</button>
+      </form>
+    </div>
+
+    <div class="panel" style="margin-bottom:1rem;">
+      <h3>Gallery Categories</h3>
+      <form id="gal-cat-form" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.6rem 0;">
+        <input type="text" name="name" required placeholder="New Category Name" class="input" style="max-width:220px;" />
+        <button type="submit" class="btn btn-outline btn-sm">Add Category</button>
+      </form>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        ${categories.map((c) => `<span class="badge">${escapeHtml(c.name)}</span>`).join("")}
+      </div>
+    </div>
+
     <div class="panel table-wrap">
-      <table><thead><tr><th>Title</th><th>Category</th><th>Preview</th><th>Action</th></tr></thead>
-      <tbody>${items.map((g) => `<tr><td>${escapeHtml(g.title)}</td><td>${escapeHtml(g.category)}</td><td><img src="${escapeHtml(resolveImageUrl(g.imageUrl, 120))}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;" /></td><td><button type="button" class="btn btn-danger btn-sm js-dg" data-id="${g._id}">Delete</button></td></tr>`).join("")}</tbody></table>
+      <table>
+        <thead><tr><th>Order</th><th>Preview</th><th>Title &amp; Alt</th><th>Category</th><th>Featured</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${items
+            .map(
+              (g) => `
+            <tr>
+              <td><input type="number" class="input js-gal-order" data-id="${g._id}" value="${g.displayOrder ?? 0}" style="width:65px;" /></td>
+              <td><img src="${escapeHtml(resolveImageUrl(g.imageUrl, 120))}" style="width:64px;height:44px;object-fit:cover;border-radius:4px;" /></td>
+              <td><strong>${escapeHtml(g.title)}</strong><br/><span style="font-size:0.78rem;color:var(--stone);">${escapeHtml(g.altText || "")}</span></td>
+              <td>${escapeHtml(g.category)}</td>
+              <td>${g.isFeatured ? "★ Yes" : "No"}</td>
+              <td><span class="badge">${escapeHtml(g.status || (g.isVisible ? "published" : "draft"))}</span></td>
+              <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm js-eg" data-id="${g._id}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm js-dg" data-id="${g._id}">Delete</button>
+              </td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+      <div style="margin-top:0.85rem;">
+        <button type="button" id="save-gal-order" class="btn btn-primary btn-sm">Save Display Order</button>
+      </div>
     </div>
   `;
+
+  document.getElementById("gal-cat-form").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post("/admin/cms/gallery-categories", { name: e.target.name.value });
+      showToast("Gallery category added");
+      loadGallery(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
   document.getElementById("gal-form").onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
     const fd = new FormData();
-    fd.append("title", f.title.value);
+    if (f.title.value) fd.append("title", f.title.value);
+    if (f.altText.value) fd.append("altText", f.altText.value);
+    if (f.caption.value) fd.append("caption", f.caption.value);
     fd.append("category", f.category.value);
+    fd.append("status", f.status.value);
+    fd.append("isFeatured", String(f.isFeatured.checked));
     if (f.imageUrl.value) fd.append("imageUrl", f.imageUrl.value);
-    if (f.imageFile.files[0]) fd.append("image", f.imageFile.files[0]);
-    await api.post("/gallery", fd);
-    showToast("Image added");
+    for (const file of f.imageFiles.files) {
+      fd.append("images", file);
+    }
+    try {
+      await api.post("/admin/cms/gallery", fd);
+      showToast("Gallery image(s) uploaded");
+      loadGallery(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  document.getElementById("save-gal-order").onclick = async () => {
+    const orders = Array.from(el.querySelectorAll(".js-gal-order")).map((inp) => ({
+      id: inp.dataset.id,
+      displayOrder: Number(inp.value) || 0
+    }));
+    if (!orders.length) return;
+    await api.put("/admin/cms/gallery/reorder", { orders });
+    showToast("Gallery order saved");
     loadGallery(el);
   };
+
+  el.querySelectorAll(".js-eg").forEach((b) => {
+    b.onclick = () => {
+      const g = items.find((x) => x._id === b.dataset.id);
+      if (!g) return;
+      openAdminModal(`
+        <h3 style="margin-bottom:0.75rem;">Edit Gallery Image</h3>
+        <form id="gal-edit-form" style="display:flex;flex-direction:column;gap:0.65rem;">
+          <label>Title <input type="text" name="title" required value="${escapeHtml(g.title)}" class="input" /></label>
+          <label>Alt Text <input type="text" name="altText" value="${escapeHtml(g.altText || "")}" class="input" /></label>
+          <label>Caption <input type="text" name="caption" value="${escapeHtml(g.caption || "")}" class="input" /></label>
+          <label>Description <textarea name="description" rows="2" class="input">${escapeHtml(g.description || "")}</textarea></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <label>Category <select name="category" class="select">${categories.map((c) => `<option value="${escapeHtml(c.name)}" ${g.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select></label>
+            <label>Status <select name="status" class="select"><option value="published" ${g.status !== "draft" ? "selected" : ""}>Published</option><option value="draft" ${g.status === "draft" ? "selected" : ""}>Draft</option></select></label>
+          </div>
+          <label style="display:flex;align-items:center;gap:0.4rem;"><input type="checkbox" name="isFeatured" ${g.isFeatured ? "checked" : ""} /> Featured Image</label>
+          <label>Replace Image <input type="file" name="image" accept="image/*" class="input" /></label>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" id="gal-cancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("gal-cancel").onclick = closeAdminModal;
+      document.getElementById("gal-edit-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const fd = new FormData();
+        fd.append("title", f.title.value);
+        fd.append("altText", f.altText.value);
+        fd.append("caption", f.caption.value);
+        fd.append("description", f.description.value);
+        fd.append("category", f.category.value);
+        fd.append("status", f.status.value);
+        fd.append("isFeatured", String(f.isFeatured.checked));
+        if (f.image.files[0]) fd.append("image", f.image.files[0]);
+        await api.put(`/admin/cms/gallery/${g._id}`, fd);
+        closeAdminModal();
+        showToast("Gallery item updated");
+        loadGallery(el);
+      };
+    };
+  });
+
   el.querySelectorAll(".js-dg").forEach((b) => {
     b.onclick = async () => {
-      await api.delete(`/gallery/${b.dataset.id}`);
+      await api.delete(`/admin/cms/gallery/${b.dataset.id}`);
       showToast("Image deleted");
       loadGallery(el);
     };
@@ -716,7 +1051,15 @@ async function loadStaff(el) {
           <input type="text" name="name" required placeholder="Name" class="input" />
           <input type="email" name="email" required placeholder="Email" class="input" />
           <input type="password" name="password" required minlength="8" placeholder="Password" class="input" />
-          <select name="role" class="select"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select>
+          <select name="role" class="select">
+            <option value="staff">Staff</option>
+            <option value="order_manager">Order Manager</option>
+            <option value="content_manager">Content Manager</option>
+            <option value="marketing_manager">Marketing Manager</option>
+            <option value="manager">Manager</option>
+            <option value="viewer">Viewer (Read-Only)</option>
+            <option value="admin">Admin</option>
+          </select>
           <button type="submit" class="btn btn-accent" style="grid-column:1/-1;">Create Staff</button>
         </form>
         <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
@@ -746,37 +1089,1101 @@ async function loadStaff(el) {
   };
 }
 
+async function loadMediaLibrary(el) {
+  let query = "";
+  let folder = "all";
+
+  async function renderMedia() {
+    const res = await api.get(`/admin/cms/media?q=${encodeURIComponent(query)}&folder=${encodeURIComponent(folder)}`);
+    const assets = res.data.assets || [];
+
+    el.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:1.1rem;">
+        <form id="med-upload-form" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.6rem;">
+          <input type="text" name="title" placeholder="Asset Title" class="input" />
+          <input type="text" name="altText" placeholder="Alt Text" class="input" />
+          <select name="folder" class="select">
+            <option value="general">general</option>
+            <option value="products">products</option>
+            <option value="gallery">gallery</option>
+            <option value="seo">seo</option>
+            <option value="branding">branding</option>
+          </select>
+          <input type="file" name="files" accept="image/*" multiple class="input" />
+          <input type="text" name="url" placeholder="Or Image URL" class="input" />
+          <button type="submit" class="btn btn-accent">Upload Media</button>
+        </form>
+
+        <div class="panel" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+          <input type="search" id="med-search" value="${escapeHtml(query)}" placeholder="Search title, filename, alt..." class="input" style="max-width:260px;" />
+          <select id="med-folder" class="select" style="max-width:170px;">
+            ${["all", "general", "products", "gallery", "seo", "branding"].map((f) => `<option value="${f}" ${f === folder ? "selected" : ""}>Folder: ${f}</option>`).join("")}
+          </select>
+          <button type="button" id="med-filter-btn" class="btn btn-outline btn-sm">Filter</button>
+        </div>
+
+        <div style="display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));">
+          ${assets
+            .map(
+              (a) => `<div class="panel" style="display:flex;flex-direction:column;gap:0.5rem;padding:0.75rem;">
+                <img src="${escapeHtml(resolveImageUrl(a.url, 400))}" alt="${escapeHtml(a.altText || a.title)}" style="width:100%;height:140px;object-fit:cover;border-radius:6px;" />
+                <strong style="font-size:0.9rem;">${escapeHtml(a.title)}</strong>
+                <span style="font-size:0.76rem;color:var(--stone);">${escapeHtml(a.folder)} · ${a.bytes ? `${Math.round(a.bytes / 1024)} KB` : "URL"}</span>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:auto;">
+                  <button type="button" class="btn btn-outline btn-sm js-med-copy" data-url="${escapeHtml(a.url)}">Copy URL</button>
+                  <button type="button" class="btn btn-outline btn-sm js-med-edit" data-id="${a._id}">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm js-med-del" data-id="${a._id}">Del</button>
+                </div>
+              </div>`
+            )
+            .join("") || `<div class="panel" style="grid-column:1/-1;">No media assets found.</div>`}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("med-upload-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const fd = new FormData();
+      if (f.title.value) fd.append("title", f.title.value);
+      if (f.altText.value) fd.append("altText", f.altText.value);
+      fd.append("folder", f.folder.value);
+      if (f.url.value) fd.append("url", f.url.value);
+      for (const file of f.files.files) fd.append("files", file);
+      try {
+        await api.post("/admin/cms/media", fd);
+        showToast("Media uploaded");
+        renderMedia();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    document.getElementById("med-filter-btn").onclick = () => {
+      query = document.getElementById("med-search").value;
+      folder = document.getElementById("med-folder").value;
+      renderMedia();
+    };
+
+    el.querySelectorAll(".js-med-copy").forEach((b) => {
+      b.onclick = async () => {
+        await navigator.clipboard?.writeText(b.dataset.url);
+        showToast("URL copied to clipboard");
+      };
+    });
+
+    el.querySelectorAll(".js-med-edit").forEach((b) => {
+      b.onclick = () => {
+        const a = assets.find((x) => x._id === b.dataset.id);
+        if (!a) return;
+        openAdminModal(`
+          <h3 style="margin-bottom:0.75rem;">Edit Media Asset</h3>
+          <form id="med-edit-form" style="display:flex;flex-direction:column;gap:0.65rem;">
+            <label>Title <input type="text" name="title" required value="${escapeHtml(a.title)}" class="input" /></label>
+            <label>Alt Text <input type="text" name="altText" value="${escapeHtml(a.altText || "")}" class="input" /></label>
+            <label>Caption <input type="text" name="caption" value="${escapeHtml(a.caption || "")}" class="input" /></label>
+            <label>Replace File <input type="file" name="file" accept="image/*" class="input" /></label>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="submit" class="btn btn-primary">Save</button>
+              <button type="button" id="med-cancel" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        `);
+        document.getElementById("med-cancel").onclick = closeAdminModal;
+        document.getElementById("med-edit-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          const fd = new FormData();
+          fd.append("title", f.title.value);
+          fd.append("altText", f.altText.value);
+          fd.append("caption", f.caption.value);
+          if (f.file.files[0]) fd.append("file", f.file.files[0]);
+          await api.put(`/admin/cms/media/${a._id}`, fd);
+          closeAdminModal();
+          showToast("Media asset updated");
+          renderMedia();
+        };
+      };
+    });
+
+    el.querySelectorAll(".js-med-del").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api.delete(`/admin/cms/media/${b.dataset.id}`);
+          showToast("Media asset deleted");
+          renderMedia();
+        } catch (err) {
+          if (err.status === 409 && confirm(`${err.message}\n\nDelete anyway?`)) {
+            await api.delete(`/admin/cms/media/${b.dataset.id}?force=true`);
+            showToast("Media asset force-deleted");
+            renderMedia();
+          } else if (err.status !== 409) {
+            showToast(err.message, "error");
+          }
+        }
+      };
+    });
+  }
+
+  await renderMedia();
+}
+
+async function loadPageBuilder(el) {
+  const res = await api.get("/admin/cms/pages");
+  const pages = res.data.pages || [];
+
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.1rem;">
+      <form id="pb-create-form" class="panel" style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <input type="text" name="title" required placeholder="Page Title (e.g. Catering)" class="input" style="max-width:240px;" />
+        <input type="text" name="slug" required placeholder="slug (e.g. catering)" class="input" style="max-width:200px;" />
+        <button type="submit" class="btn btn-accent">Create Page</button>
+      </form>
+
+      <div class="panel table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Public URL</th><th>Sections</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${pages
+              .map(
+                (p) => `<tr>
+                  <td><strong>${escapeHtml(p.title)}</strong></td>
+                  <td><a href="/p/${escapeHtml(p.slug)}" target="_blank" rel="noopener noreferrer">/p/${escapeHtml(p.slug)} ↗</a></td>
+                  <td>${(p.sections || []).length}</td>
+                  <td><span class="badge">${escapeHtml(p.status)}</span></td>
+                  <td style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-primary btn-sm js-pb-edit" data-slug="${escapeHtml(p.slug)}">Build</button>
+                    <button type="button" class="btn btn-danger btn-sm js-pb-del" data-slug="${escapeHtml(p.slug)}">Delete</button>
+                  </td>
+                </tr>`
+              )
+              .join("") || `<tr><td colspan="5">No custom pages yet. Create one above.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("pb-create-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api.post("/admin/cms/pages", {
+        title: f.title.value,
+        slug: f.slug.value.toLowerCase().trim(),
+        status: "draft",
+        sections: [
+          { type: "rich_text", heading: f.title.value, bodyHtml: "<p>Write your page content here.</p>", displayOrder: 1 }
+        ]
+      });
+      showToast("Page created");
+      loadPageBuilder(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  el.querySelectorAll(".js-pb-edit").forEach((b) => {
+    b.onclick = () => {
+      const p = pages.find((x) => x.slug === b.dataset.slug);
+      if (!p) return;
+      openAdminModal(`
+        <h3 style="margin-bottom:0.75rem;">Page Builder: /p/${escapeHtml(p.slug)}</h3>
+        <form id="pb-edit-form" style="display:flex;flex-direction:column;gap:0.65rem;">
+          <label>Page Title <input type="text" name="title" required value="${escapeHtml(p.title)}" class="input" /></label>
+          <label>Description <input type="text" name="description" value="${escapeHtml(p.description || "")}" class="input" /></label>
+          <label>Status
+            <select name="status" class="select">
+              <option value="draft" ${p.status === "draft" ? "selected" : ""}>Draft</option>
+              <option value="published" ${p.status === "published" ? "selected" : ""}>Published</option>
+              <option value="archived" ${p.status === "archived" ? "selected" : ""}>Archived</option>
+            </select>
+          </label>
+          <label>Sections JSON (types: hero, rich_text, image_text, full_image, gallery, card_grid, stats, timeline, testimonials, cta, faq, contact_block, link_section)
+            <textarea name="sectionsJson" rows="10" class="input">${escapeHtml(JSON.stringify(p.sections || [], null, 2))}</textarea>
+          </label>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Save Page</button>
+            <button type="button" id="pb-cancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("pb-cancel").onclick = closeAdminModal;
+      document.getElementById("pb-edit-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        try {
+          const sections = JSON.parse(f.sectionsJson.value || "[]");
+          await api.put(`/admin/cms/pages/${encodeURIComponent(p.slug)}`, {
+            title: f.title.value,
+            description: f.description.value,
+            status: f.status.value,
+            sections
+          });
+          closeAdminModal();
+          showToast("Page saved");
+          loadPageBuilder(el);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+    };
+  });
+
+  el.querySelectorAll(".js-pb-del").forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm(`Delete page /p/${b.dataset.slug}?`)) return;
+      await api.delete(`/admin/cms/pages/${encodeURIComponent(b.dataset.slug)}`);
+      showToast("Page deleted");
+      loadPageBuilder(el);
+    };
+  });
+}
+
+async function loadSeoManager(el) {
+  const res = await api.get("/admin/cms/seo");
+  const { seoEntries = [], redirects = [], favicons = {}, defaultOgImage = "" } = res.data;
+  let activeKey = seoEntries[0] ? `${seoEntries[0].scope}:${seoEntries[0].slug}` : "global:global";
+
+  function renderSeoEditor() {
+    const [scope, slug] = activeKey.split(":");
+    const current = seoEntries.find((e) => e.scope === scope && e.slug === slug) || { scope, slug };
+
+    el.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <label><strong>Select Target:</strong>
+              <select id="seo-target-select" class="select" style="min-width:220px;">
+                ${seoEntries.map((e) => `<option value="${e.scope}:${e.slug}" ${`${e.scope}:${e.slug}` === activeKey ? "selected" : ""}>${e.scope.toUpperCase()} — /${e.slug === "home" || e.slug === "global" ? "" : e.slug}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Sitemap.xml ↗</a>
+            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Robots.txt ↗</a>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <form id="seo-entry-form" class="panel" style="display:flex;flex-direction:column;gap:0.7rem;">
+            <h3>SEO Configuration (${escapeHtml(scope)}:${escapeHtml(slug)})</h3>
+            <label>SEO Title <span id="seo-title-count" style="font-size:0.78rem;color:var(--stone);"></span>
+              <input type="text" name="seoTitle" value="${escapeHtml(current.seoTitle || "")}" class="input" />
+            </label>
+            <label>Meta Description <span id="seo-desc-count" style="font-size:0.78rem;color:var(--stone);"></span>
+              <textarea name="metaDescription" rows="2" class="input">${escapeHtml(current.metaDescription || "")}</textarea>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+              <label>Focus Keyword <input type="text" name="focusKeyword" value="${escapeHtml(current.focusKeyword || "")}" class="input" /></label>
+              <label>Canonical URL <input type="text" name="canonicalUrl" value="${escapeHtml(current.canonicalUrl || "")}" class="input" /></label>
+              <label>OG Title <input type="text" name="ogTitle" value="${escapeHtml(current.ogTitle || "")}" class="input" /></label>
+              <label>OG Image URL (1200×630) <input type="text" name="ogImage" value="${escapeHtml(current.ogImage || "")}" class="input" /></label>
+              <label>OG Image Alt <input type="text" name="ogImageAlt" value="${escapeHtml(current.ogImageAlt || "")}" class="input" /></label>
+              <label>Twitter Image URL <input type="text" name="twitterImage" value="${escapeHtml(current.twitterImage || "")}" class="input" /></label>
+            </div>
+            ${
+              scope === "global"
+                ? `<label>Canonical Base URL <input type="url" name="canonicalBaseUrl" value="${escapeHtml(current.canonicalBaseUrl || "https://shayam-cafe.vercel.app")}" class="input" /></label>
+                   <label>robots.txt Override <textarea name="robotsTxt" rows="3" class="input" placeholder="Leave blank for secure default">${escapeHtml(current.robotsTxt || "")}</textarea></label>`
+                : `<div style="display:flex;gap:1rem;">
+                    <label style="display:flex;align-items:center;gap:0.35rem;"><input type="checkbox" name="noIndex" ${current.noIndex ? "checked" : ""} /> noindex</label>
+                    <label style="display:flex;align-items:center;gap:0.35rem;"><input type="checkbox" name="noFollow" ${current.noFollow ? "checked" : ""} /> nofollow</label>
+                   </div>`
+            }
+            <button type="submit" class="btn btn-primary" style="width:fit-content;">Save SEO Settings</button>
+          </form>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:0.9rem;">
+            <h3>Live Search &amp; Social Previews</h3>
+            <div style="border:1px solid #ddd;padding:0.85rem;border-radius:8px;background:#fff;">
+              <div style="font-size:0.75rem;color:var(--stone);margin-bottom:0.25rem;">Google Search Snippet</div>
+              <div id="prev-g-title" style="color:#1a0dab;font-size:1.05rem;font-weight:500;"></div>
+              <div id="prev-g-url" style="color:#006621;font-size:0.8rem;"></div>
+              <div id="prev-g-desc" style="color:#4d5156;font-size:0.85rem;margin-top:0.2rem;"></div>
+            </div>
+            <div style="border:1px solid #ddd;padding:0.85rem;border-radius:8px;background:#f7f7f7;">
+              <div style="font-size:0.75rem;color:var(--stone);margin-bottom:0.35rem;">Facebook / WhatsApp / X Card</div>
+              <img id="prev-og-img" src="${escapeHtml(current.ogImage || defaultOgImage || "/images/cafe.jpg")}" alt="OG Preview" style="width:100%;max-height:150px;object-fit:cover;border-radius:4px;margin-bottom:0.45rem;" />
+              <div id="prev-og-title" style="font-weight:700;font-size:0.94rem;"></div>
+              <div id="prev-og-desc" style="font-size:0.82rem;color:#555;"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="favicon-form" class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <h3>Favicons &amp; Default OG Image</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.65rem;">
+            <label>Default OG Image (1200×630) <input type="text" name="defaultOgImage" value="${escapeHtml(defaultOgImage)}" class="input" /></label>
+            <label>Favicon ICO <input type="text" name="icoUrl" value="${escapeHtml(favicons.icoUrl || "")}" class="input" /></label>
+            <label>PNG Favicon (32×32) <input type="text" name="png32Url" value="${escapeHtml(favicons.png32Url || "")}" class="input" /></label>
+            <label>SVG Favicon <input type="text" name="svgUrl" value="${escapeHtml(favicons.svgUrl || "")}" class="input" /></label>
+            <label>Apple Touch Icon (180×180) <input type="text" name="appleTouchUrl" value="${escapeHtml(favicons.appleTouchUrl || "")}" class="input" /></label>
+            <label>Web Manifest Icon (512×512) <input type="text" name="android512Url" value="${escapeHtml(favicons.android512Url || "")}" class="input" /></label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Favicons &amp; Default OG</button>
+        </form>
+
+        <div class="panel">
+          <h3>URL Redirects (301 / 302)</h3>
+          <form id="redir-form" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin:0.7rem 0;">
+            <input type="text" name="fromPath" required placeholder="/old-page" class="input" style="max-width:200px;" />
+            <input type="text" name="toPath" required placeholder="/new-page" class="input" style="max-width:220px;" />
+            <select name="statusCode" class="select" style="max-width:110px;"><option value="301">301</option><option value="302">302</option></select>
+            <button type="submit" class="btn btn-accent">Add Redirect</button>
+          </form>
+          <table>
+            <thead><tr><th>From</th><th>To</th><th>Code</th><th>Action</th></tr></thead>
+            <tbody>${redirects.map((r) => `<tr><td>${escapeHtml(r.fromPath)}</td><td>${escapeHtml(r.toPath)}</td><td>${r.statusCode}</td><td><button type="button" class="btn btn-danger btn-sm js-del-redir" data-id="${r._id}">Delete</button></td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const form = document.getElementById("seo-entry-form");
+    const updatePreview = () => {
+      const t = form.seoTitle.value || "SHAYAM CAFE";
+      const d = form.metaDescription.value || "";
+      document.getElementById("seo-title-count").textContent = `(${t.length}/60 chars${t.length > 60 ? " — too long" : ""})`;
+      document.getElementById("seo-desc-count").textContent = `(${d.length}/160 chars${d.length > 160 ? " — too long" : ""})`;
+      document.getElementById("prev-g-title").textContent = t;
+      document.getElementById("prev-g-url").textContent = form.canonicalUrl.value || `https://shayam-cafe.vercel.app/${slug === "home" || slug === "global" ? "" : slug}`;
+      document.getElementById("prev-g-desc").textContent = d;
+      document.getElementById("prev-og-title").textContent = form.ogTitle.value || t;
+      document.getElementById("prev-og-desc").textContent = d;
+      if (form.ogImage.value) document.getElementById("prev-og-img").src = form.ogImage.value;
+    };
+    form.addEventListener("input", updatePreview);
+    updatePreview();
+
+    document.getElementById("seo-target-select").onchange = (e) => {
+      activeKey = e.target.value;
+      renderSeoEditor();
+    };
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api.put(`/admin/cms/seo/${scope}/${encodeURIComponent(slug)}`, {
+          seoTitle: form.seoTitle.value,
+          metaDescription: form.metaDescription.value,
+          focusKeyword: form.focusKeyword.value,
+          canonicalUrl: form.canonicalUrl.value,
+          ogTitle: form.ogTitle.value,
+          ogImage: form.ogImage.value,
+          ogImageAlt: form.ogImageAlt.value,
+          twitterImage: form.twitterImage.value,
+          canonicalBaseUrl: form.canonicalBaseUrl ? form.canonicalBaseUrl.value : undefined,
+          robotsTxt: form.robotsTxt ? form.robotsTxt.value : undefined,
+          noIndex: form.noIndex ? form.noIndex.checked : false,
+          noFollow: form.noFollow ? form.noFollow.checked : false
+        });
+        showToast("SEO settings updated");
+        loadSeoManager(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    document.getElementById("favicon-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const ff = e.target;
+      try {
+        await api.put("/admin/cms/site-settings", {
+          defaultOgImage: ff.defaultOgImage.value,
+          favicons: {
+            icoUrl: ff.icoUrl.value,
+            png32Url: ff.png32Url.value,
+            svgUrl: ff.svgUrl.value,
+            appleTouchUrl: ff.appleTouchUrl.value,
+            android512Url: ff.android512Url.value
+          }
+        });
+        showToast("Favicons & default OG image saved");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    document.getElementById("redir-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const rf = e.target;
+      try {
+        await api.post("/admin/cms/redirects", {
+          fromPath: rf.fromPath.value,
+          toPath: rf.toPath.value,
+          statusCode: Number(rf.statusCode.value)
+        });
+        showToast("Redirect added");
+        loadSeoManager(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    el.querySelectorAll(".js-del-redir").forEach((b) => {
+      b.onclick = async () => {
+        await api.delete(`/admin/cms/redirects/${b.dataset.id}`);
+        showToast("Redirect deleted");
+        loadSeoManager(el);
+      };
+    });
+  }
+
+  renderSeoEditor();
+}
+
+async function loadLegalCms(el) {
+  const res = await api.get("/admin/cms/legal");
+  const pages = res.data.pages || [];
+
+  el.innerHTML = `
+    <div class="panel table-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h3>Legal &amp; Policy Pages</h3>
+          <p style="font-size:0.85rem;color:var(--stone);">Edit policies safely with version history and publish confirmation.</p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Page</th><th>Slug</th><th>Version</th><th>Status</th><th>Last Updated</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pages
+            .map(
+              (p) => `<tr>
+                <td><strong>${escapeHtml(p.title)}</strong></td>
+                <td><a href="/${escapeHtml(p.slug)}" target="_blank" rel="noopener noreferrer">/${escapeHtml(p.slug)} ↗</a></td>
+                <td>v${p.version || 1}</td>
+                <td><span class="badge">${escapeHtml(p.status)}</span></td>
+                <td>${p.lastUpdatedAt ? new Date(p.lastUpdatedAt).toLocaleDateString() : "-"}</td>
+                <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm js-leg-edit" data-slug="${escapeHtml(p.slug)}">Edit</button>
+                  <button type="button" class="btn btn-outline btn-sm js-leg-rev" data-slug="${escapeHtml(p.slug)}">History</button>
+                </td>
+              </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  el.querySelectorAll(".js-leg-edit").forEach((btn) => {
+    btn.onclick = () => {
+      const p = pages.find((x) => x.slug === btn.dataset.slug);
+      if (!p) return;
+      const effVal = p.effectiveDate ? new Date(p.effectiveDate).toISOString().slice(0, 10) : "";
+      openAdminModal(`
+        <h3 style="margin-bottom:0.75rem;">Edit ${escapeHtml(p.title)} (v${p.version || 1})</h3>
+        <form id="leg-edit-form" style="display:flex;flex-direction:column;gap:0.65rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <label>Title <input type="text" name="title" required value="${escapeHtml(p.title)}" class="input" /></label>
+            <label>Effective Date <input type="date" name="effectiveDate" value="${effVal}" class="input" /></label>
+          </div>
+          <label>Short Description <input type="text" name="shortDescription" value="${escapeHtml(p.shortDescription || "")}" class="input" /></label>
+          <div>
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+              <button type="button" class="btn btn-outline btn-sm js-rte" data-cmd="bold"><b>B</b></button>
+              <button type="button" class="btn btn-outline btn-sm js-rte" data-cmd="italic"><i>I</i></button>
+              <button type="button" class="btn btn-outline btn-sm js-rte" data-cmd="formatBlock" data-val="h2">H2</button>
+              <button type="button" class="btn btn-outline btn-sm js-rte" data-cmd="formatBlock" data-val="p">P</button>
+              <button type="button" class="btn btn-outline btn-sm js-rte" data-cmd="insertUnorderedList">• List</button>
+              <button type="button" class="btn btn-outline btn-sm js-rte-link">Link</button>
+            </div>
+            <div id="leg-rte" contenteditable="true" style="min-height:190px;max-height:280px;overflow-y:auto;border:1px solid #ccc;padding:0.75rem;background:#fff;border-radius:6px;">${p.contentHtml || ""}</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <label>Status
+              <select name="status" class="select">
+                <option value="draft" ${p.status === "draft" ? "selected" : ""}>Draft</option>
+                <option value="published" ${p.status === "published" ? "selected" : ""}>Published</option>
+                <option value="archived" ${p.status === "archived" ? "selected" : ""}>Archived</option>
+              </select>
+            </label>
+            <label>Change Note <input type="text" name="changeNote" placeholder="e.g. Updated refund window" class="input" /></label>
+            <label>SEO Title <input type="text" name="seoTitle" value="${escapeHtml(p.seo?.seoTitle || "")}" class="input" /></label>
+            <label>SEO Description <input type="text" name="metaDescription" value="${escapeHtml(p.seo?.metaDescription || "")}" class="input" /></label>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+            <button type="submit" class="btn btn-primary">Save Policy</button>
+            <button type="button" id="leg-cancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      `);
+
+      const rte = document.getElementById("leg-rte");
+      document.querySelectorAll(".js-rte").forEach((tbtn) => {
+        tbtn.onclick = () => {
+          rte.focus();
+          document.execCommand(tbtn.dataset.cmd, false, tbtn.dataset.val || null);
+        };
+      });
+      document.querySelector(".js-rte-link").onclick = () => {
+        const url = prompt("Enter URL (https:// or /path):");
+        if (url) {
+          rte.focus();
+          document.execCommand("createLink", false, url);
+        }
+      };
+      document.getElementById("leg-cancel").onclick = closeAdminModal;
+      document.getElementById("leg-edit-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        if (f.status.value === "published" && !confirm("Publish this policy change to the live website?")) {
+          return;
+        }
+        try {
+          await api.put(`/admin/cms/legal/${encodeURIComponent(p.slug)}`, {
+            title: f.title.value,
+            shortDescription: f.shortDescription.value,
+            effectiveDate: f.effectiveDate.value || undefined,
+            contentHtml: rte.innerHTML,
+            status: f.status.value,
+            changeNote: f.changeNote.value,
+            seo: {
+              seoTitle: f.seoTitle.value,
+              metaDescription: f.metaDescription.value
+            }
+          });
+          closeAdminModal();
+          showToast("Legal page saved");
+          loadLegalCms(el);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+    };
+  });
+
+  el.querySelectorAll(".js-leg-rev").forEach((btn) => {
+    btn.onclick = async () => {
+      const revRes = await api.get(`/admin/cms/legal/${encodeURIComponent(btn.dataset.slug)}/revisions`);
+      const revs = revRes.data.revisions || [];
+      openAdminModal(`
+        <h3 style="margin-bottom:0.75rem;">Version History: /${escapeHtml(btn.dataset.slug)}</h3>
+        ${
+          revs.length
+            ? `<table><thead><tr><th>Ver</th><th>Note</th><th>By</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody>${revs
+                .map(
+                  (r) => `<tr>
+                    <td>v${r.version}</td>
+                    <td>${escapeHtml(r.changeNote || "-")}</td>
+                    <td>${escapeHtml(r.changedBy?.name || "-")}</td>
+                    <td>${new Date(r.createdAt).toLocaleString()}</td>
+                    <td><button type="button" class="btn btn-outline btn-sm js-leg-restore" data-slug="${escapeHtml(btn.dataset.slug)}" data-rev="${r._id}">Restore</button></td>
+                  </tr>`
+                )
+                .join("")}</tbody></table>`
+            : `<p style="color:var(--stone);">No previous revisions recorded yet.</p>`
+        }
+        <div style="margin-top:0.85rem;"><button type="button" id="rev-close" class="btn btn-primary btn-sm">Close</button></div>
+      `);
+      document.getElementById("rev-close").onclick = closeAdminModal;
+      document.querySelectorAll(".js-leg-restore").forEach((rbtn) => {
+        rbtn.onclick = async () => {
+          if (!confirm("Restore this previous version?")) return;
+          await api.post(`/admin/cms/legal/${encodeURIComponent(rbtn.dataset.slug)}/restore/${rbtn.dataset.rev}`);
+          closeAdminModal();
+          showToast("Previous version restored");
+          loadLegalCms(el);
+        };
+      });
+    };
+  });
+}
+
+async function loadFooterCms(el) {
+  const res = await api.get("/admin/cms/footer");
+  const { footer = {}, socialLinks = [], externalPlatforms = [] } = res.data;
+
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      <form id="footer-cms-form" class="panel" style="display:flex;flex-direction:column;gap:0.8rem;max-width:860px;">
+        <h3>Footer Content &amp; Newsletter</h3>
+        <label>Brand Description <textarea name="brandDescription" rows="2" class="input">${escapeHtml(footer.brandDescription || "")}</textarea></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <label>Tagline <input type="text" name="tagline" value="${escapeHtml(footer.tagline || "")}" class="input" /></label>
+          <label>Location Label <input type="text" name="locationLabel" value="${escapeHtml(footer.locationLabel || "")}" class="input" /></label>
+          <label>Copyright Text <input type="text" name="copyrightText" value="${escapeHtml(footer.copyrightText || "")}" class="input" /></label>
+          <label style="display:flex;align-items:center;gap:0.45rem;margin-top:1.4rem;"><input type="checkbox" name="nlEnabled" ${footer.newsletter?.enabled !== false ? "checked" : ""} /> Enable Newsletter</label>
+          <label>Newsletter Heading <input type="text" name="nlHeading" value="${escapeHtml(footer.newsletter?.heading || "")}" class="input" /></label>
+          <label>Newsletter Description <input type="text" name="nlDesc" value="${escapeHtml(footer.newsletter?.description || "")}" class="input" /></label>
+        </div>
+        <label>Quick Links (JSON) <textarea name="quickLinksJson" rows="3" class="input">${escapeHtml(JSON.stringify(footer.quickLinks || [], null, 2))}</textarea></label>
+        <label>Support / Legal Links (JSON) <textarea name="supportLinksJson" rows="3" class="input">${escapeHtml(JSON.stringify(footer.supportLinks || [], null, 2))}</textarea></label>
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Footer Settings</button>
+      </form>
+
+      <div class="panel">
+        <h3>Social Media Links</h3>
+        <form id="social-add-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.5rem;margin:0.75rem 0;">
+          <select name="platform" class="select">
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="youtube">YouTube</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="twitter">X / Twitter</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="pinterest">Pinterest</option>
+            <option value="custom">Custom</option>
+          </select>
+          <input type="text" name="label" required placeholder="Accessible Label" class="input" />
+          <input type="url" name="url" required placeholder="https://..." class="input" />
+          <input type="number" name="displayOrder" value="1" class="input" style="max-width:90px;" />
+          <button type="submit" class="btn btn-accent">Add Social Link</button>
+        </form>
+        <table>
+          <thead><tr><th>Platform</th><th>Label</th><th>URL</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${socialLinks
+              .map(
+                (s) => `<tr>
+                  <td>${escapeHtml(s.platform)}</td>
+                  <td>${escapeHtml(s.label)}</td>
+                  <td><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.url)}</a></td>
+                  <td><button type="button" class="btn btn-sm ${s.isEnabled ? "btn-primary" : "btn-outline"} js-soc-toggle" data-id="${s._id}" data-enabled="${s.isEnabled}">${s.isEnabled ? "Enabled" : "Disabled"}</button></td>
+                  <td><button type="button" class="btn btn-danger btn-sm js-soc-del" data-id="${s._id}">Delete</button></td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Order From Other Platforms (Zomato, Swiggy, Blinkit, etc.)</h3>
+        <p style="font-size:0.85rem;color:var(--stone);margin-bottom:0.75rem;">Only enabled platforms with a valid URL appear in the storefront footer.</p>
+        <form id="plat-add-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.5rem;margin-bottom:0.85rem;">
+          <input type="text" name="name" required placeholder="Platform Name (e.g. Zomato)" class="input" />
+          <input type="url" name="url" required placeholder="https://..." class="input" />
+          <input type="text" name="description" placeholder="Short description" class="input" />
+          <input type="number" name="displayOrder" value="10" class="input" style="max-width:90px;" />
+          <button type="submit" class="btn btn-accent">Add Custom Platform</button>
+        </form>
+        <table>
+          <thead><tr><th>Platform</th><th>Destination URL</th><th>Order</th><th>Enabled</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${externalPlatforms
+              .map(
+                (p) => `<tr>
+                  <td><strong>${escapeHtml(p.name)}</strong></td>
+                  <td><input type="url" class="input js-plat-url" data-id="${p._id}" value="${escapeHtml(p.url || "")}" placeholder="https://..." /></td>
+                  <td><input type="number" class="input js-plat-order" data-id="${p._id}" value="${p.displayOrder ?? 0}" style="width:70px;" /></td>
+                  <td><input type="checkbox" class="js-plat-enabled" data-id="${p._id}" ${p.isEnabled ? "checked" : ""} /></td>
+                  <td style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-primary btn-sm js-plat-save" data-id="${p._id}" data-name="${escapeHtml(p.name)}">Save</button>
+                    <button type="button" class="btn btn-danger btn-sm js-plat-del" data-id="${p._id}">Delete</button>
+                  </td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("footer-cms-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api.put("/admin/cms/footer", {
+        brandDescription: f.brandDescription.value,
+        tagline: f.tagline.value,
+        locationLabel: f.locationLabel.value,
+        copyrightText: f.copyrightText.value,
+        newsletter: {
+          enabled: f.nlEnabled.checked,
+          heading: f.nlHeading.value,
+          description: f.nlDesc.value
+        },
+        quickLinks: JSON.parse(f.quickLinksJson.value || "[]"),
+        supportLinks: JSON.parse(f.supportLinksJson.value || "[]")
+      });
+      showToast("Footer settings saved");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  document.getElementById("social-add-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api.post("/admin/cms/social-links", {
+        platform: f.platform.value,
+        iconKey: f.platform.value,
+        label: f.label.value,
+        url: f.url.value,
+        displayOrder: Number(f.displayOrder.value) || 0,
+        isEnabled: true
+      });
+      showToast("Social link added");
+      loadFooterCms(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  el.querySelectorAll(".js-soc-toggle").forEach((b) => {
+    b.onclick = async () => {
+      await api.put(`/admin/cms/social-links/${b.dataset.id}`, { isEnabled: b.dataset.enabled !== "true" });
+      showToast("Social link updated");
+      loadFooterCms(el);
+    };
+  });
+
+  el.querySelectorAll(".js-soc-del").forEach((b) => {
+    b.onclick = async () => {
+      await api.delete(`/admin/cms/social-links/${b.dataset.id}`);
+      showToast("Social link deleted");
+      loadFooterCms(el);
+    };
+  });
+
+  document.getElementById("plat-add-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      await api.post("/admin/cms/external-platforms", {
+        name: f.name.value,
+        url: f.url.value,
+        description: f.description.value,
+        displayOrder: Number(f.displayOrder.value) || 0,
+        isEnabled: true
+      });
+      showToast("External platform added");
+      loadFooterCms(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  el.querySelectorAll(".js-plat-save").forEach((b) => {
+    b.onclick = async () => {
+      const id = b.dataset.id;
+      const url = el.querySelector(`.js-plat-url[data-id="${id}"]`).value;
+      const displayOrder = Number(el.querySelector(`.js-plat-order[data-id="${id}"]`).value) || 0;
+      const isEnabled = el.querySelector(`.js-plat-enabled[data-id="${id}"]`).checked;
+      try {
+        await api.put(`/admin/cms/external-platforms/${id}`, {
+          name: b.dataset.name,
+          url,
+          displayOrder,
+          isEnabled
+        });
+        showToast(`${b.dataset.name} updated`);
+        loadFooterCms(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+  });
+
+  el.querySelectorAll(".js-plat-del").forEach((b) => {
+    b.onclick = async () => {
+      await api.delete(`/admin/cms/external-platforms/${b.dataset.id}`);
+      showToast("Platform removed");
+      loadFooterCms(el);
+    };
+  });
+}
+
+async function loadAboutCms(el) {
+  const res = await api.get("/admin/cms/about");
+  const a = res.data.about || {};
+  el.innerHTML = `
+    <form id="about-cms-form" class="panel" style="display:flex;flex-direction:column;gap:0.9rem;max-width:820px;">
+      <h3>Hero &amp; Story</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <label>Hero Eyebrow <input type="text" name="heroEyebrow" value="${escapeHtml(a.hero?.eyebrow || "")}" class="input" /></label>
+        <label>Hero Heading <input type="text" name="heroHeading" value="${escapeHtml(a.hero?.heading || "")}" class="input" /></label>
+        <label>Intro Title <input type="text" name="introTitle" value="${escapeHtml(a.introTitle || "")}" class="input" /></label>
+        <label>Story Image URL <input type="text" name="storyImage" value="${escapeHtml(a.storyImage || "")}" class="input" /></label>
+      </div>
+      <label>Story Image Alt Text <input type="text" name="storyImageAlt" value="${escapeHtml(a.storyImageAlt || "")}" class="input" /></label>
+      <label>Hero Description <textarea name="heroDescription" rows="2" class="input">${escapeHtml(a.hero?.description || "")}</textarea></label>
+      <label>Our Story <textarea name="storyText" rows="3" class="input">${escapeHtml(a.storyText || "")}</textarea></label>
+      <label>Philosophy <textarea name="philosophyText" rows="2" class="input">${escapeHtml(a.philosophyText || "")}</textarea></label>
+
+      <h3>Mission, Vision &amp; Experience</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <label>Mission <textarea name="mission" rows="2" class="input">${escapeHtml(a.mission || "")}</textarea></label>
+        <label>Vision <textarea name="vision" rows="2" class="input">${escapeHtml(a.vision || "")}</textarea></label>
+        <label>Food Philosophy <textarea name="foodPhilosophy" rows="2" class="input">${escapeHtml(a.foodPhilosophy || "")}</textarea></label>
+        <label>Cafe Experience <textarea name="cafeExperience" rows="2" class="input">${escapeHtml(a.cafeExperience || "")}</textarea></label>
+      </div>
+
+      <h3>Structured Blocks (JSON Arrays)</h3>
+      <label>Timeline <code>[{"year":"2023","title":"...","description":"..."}]</code>
+        <textarea name="timelineJson" rows="3" class="input">${escapeHtml(JSON.stringify(a.timeline || [], null, 2))}</textarea>
+      </label>
+      <label>Team Members <code>[{"name":"...","role":"...","bio":"...","image":"..."}]</code>
+        <textarea name="teamJson" rows="3" class="input">${escapeHtml(JSON.stringify(a.team || [], null, 2))}</textarea>
+      </label>
+      <label>Verified Stats <code>[{"label":"...","value":"...","verified":true,"isEnabled":true}]</code>
+        <textarea name="statsJson" rows="2" class="input">${escapeHtml(JSON.stringify(a.stats || [], null, 2))}</textarea>
+      </label>
+
+      <h3>Bottom CTA &amp; Publishing</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <label>CTA Heading <input type="text" name="ctaHeading" value="${escapeHtml(a.cta?.heading || "")}" class="input" /></label>
+        <label>Status <select name="status" class="select"><option value="published" ${a.status !== "draft" ? "selected" : ""}>Published</option><option value="draft" ${a.status === "draft" ? "selected" : ""}>Draft</option></select></label>
+        <label>Primary CTA Text <input type="text" name="ctaPrimaryText" value="${escapeHtml(a.cta?.primaryText || "")}" class="input" /></label>
+        <label>Primary CTA URL <input type="text" name="ctaPrimaryUrl" value="${escapeHtml(a.cta?.primaryUrl || "")}" class="input" /></label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:fit-content;">Save About Page</button>
+    </form>
+  `;
+  document.getElementById("about-cms-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    try {
+      const timeline = JSON.parse(f.timelineJson.value || "[]");
+      const team = JSON.parse(f.teamJson.value || "[]");
+      const stats = JSON.parse(f.statsJson.value || "[]");
+      await api.put("/admin/cms/about", {
+        hero: { eyebrow: f.heroEyebrow.value, heading: f.heroHeading.value, description: f.heroDescription.value },
+        introTitle: f.introTitle.value,
+        storyImage: f.storyImage.value,
+        storyImageAlt: f.storyImageAlt.value,
+        storyText: f.storyText.value,
+        philosophyText: f.philosophyText.value,
+        mission: f.mission.value,
+        vision: f.vision.value,
+        foodPhilosophy: f.foodPhilosophy.value,
+        cafeExperience: f.cafeExperience.value,
+        timeline,
+        team,
+        stats,
+        cta: {
+          heading: f.ctaHeading.value,
+          primaryText: f.ctaPrimaryText.value,
+          primaryUrl: f.ctaPrimaryUrl.value
+        },
+        status: f.status.value
+      });
+      showToast("About page saved");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+}
+
+async function loadHomepageBuilder(el) {
+  const res = await api.get("/admin/cms/homepage");
+  const sections = res.data.sections || [];
+  el.innerHTML = `
+    <div class="panel" style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div>
+        <h3>Homepage Sections (${sections.length})</h3>
+        <p style="font-size:0.86rem;color:var(--stone);">Enable/disable, reorder, and edit homepage sections without touching code.</p>
+      </div>
+      <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Preview Storefront ↗</a>
+    </div>
+    <div class="panel" style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Order</th><th>Section</th><th>Heading</th><th>Status</th><th>Visible</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${sections
+            .map(
+              (s) => `
+            <tr>
+              <td><input type="number" class="input js-hp-order" data-key="${escapeHtml(s.sectionKey)}" value="${s.displayOrder}" style="width:70px;" /></td>
+              <td><strong>${escapeHtml(s.title || s.sectionKey)}</strong><br/><span style="font-size:0.78rem;color:var(--stone);">${escapeHtml(s.sectionKey)}</span></td>
+              <td>${escapeHtml((s.heading || "").slice(0, 60))}</td>
+              <td><span class="badge">${escapeHtml(s.status)}</span></td>
+              <td><button type="button" class="btn btn-sm ${s.isEnabled ? "btn-primary" : "btn-outline"} js-hp-toggle" data-key="${escapeHtml(s.sectionKey)}" data-enabled="${s.isEnabled}">${s.isEnabled ? "Enabled" : "Disabled"}</button></td>
+              <td><button type="button" class="btn btn-sm btn-outline js-hp-edit" data-key="${escapeHtml(s.sectionKey)}">Edit</button></td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>
+      <div style="margin-top:1rem;">
+        <button type="button" id="save-hp-order" class="btn btn-primary">Save Section Order</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("save-hp-order").onclick = async () => {
+    const orders = Array.from(el.querySelectorAll(".js-hp-order")).map((inp) => ({
+      sectionKey: inp.dataset.key,
+      displayOrder: Number(inp.value) || 0
+    }));
+    try {
+      await api.put("/admin/cms/homepage/reorder", { orders });
+      showToast("Homepage section order saved");
+      loadHomepageBuilder(el);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  el.querySelectorAll(".js-hp-toggle").forEach((btn) => {
+    btn.onclick = async () => {
+      const nextEnabled = btn.dataset.enabled !== "true";
+      try {
+        await api.put(`/admin/cms/homepage/${encodeURIComponent(btn.dataset.key)}`, { isEnabled: nextEnabled });
+        showToast(`Section ${nextEnabled ? "enabled" : "disabled"}`);
+        loadHomepageBuilder(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+  });
+
+  el.querySelectorAll(".js-hp-edit").forEach((btn) => {
+    btn.onclick = () => {
+      const s = sections.find((x) => x.sectionKey === btn.dataset.key);
+      if (!s) return;
+      openAdminModal(`
+        <h3 style="margin-bottom:0.75rem;">Edit Section: ${escapeHtml(s.title || s.sectionKey)}</h3>
+        <form id="hp-edit-form" style="display:flex;flex-direction:column;gap:0.7rem;">
+          <label>Eyebrow <input type="text" name="eyebrow" value="${escapeHtml(s.eyebrow || "")}" class="input" /></label>
+          <label>Heading <input type="text" name="heading" value="${escapeHtml(s.heading || "")}" class="input" /></label>
+          <label>Subtitle <input type="text" name="subtitle" value="${escapeHtml(s.subtitle || "")}" class="input" /></label>
+          <label>Description <textarea name="description" rows="3" class="input">${escapeHtml(s.description || "")}</textarea></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <label>Primary CTA Text <input type="text" name="primaryCtaText" value="${escapeHtml(s.primaryCtaText || "")}" class="input" /></label>
+            <label>Primary CTA URL <input type="text" name="primaryCtaUrl" value="${escapeHtml(s.primaryCtaUrl || "")}" class="input" /></label>
+            <label>Secondary CTA Text <input type="text" name="secondaryCtaText" value="${escapeHtml(s.secondaryCtaText || "")}" class="input" /></label>
+            <label>Secondary CTA URL <input type="text" name="secondaryCtaUrl" value="${escapeHtml(s.secondaryCtaUrl || "")}" class="input" /></label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <label>Background Style
+              <select name="backgroundStyle" class="select">
+                ${["light", "sand", "dark", "accent"].map((bg) => `<option value="${bg}" ${s.backgroundStyle === bg ? "selected" : ""}>${bg}</option>`).join("")}
+              </select>
+            </label>
+            <label>Status
+              <select name="status" class="select">
+                <option value="published" ${s.status === "published" ? "selected" : ""}>Published</option>
+                <option value="draft" ${s.status === "draft" ? "selected" : ""}>Draft</option>
+              </select>
+            </label>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+            <button type="submit" class="btn btn-primary">Save & Publish</button>
+            <button type="button" id="hp-cancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("hp-cancel").onclick = closeAdminModal;
+      document.getElementById("hp-edit-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        try {
+          await api.put(`/admin/cms/homepage/${encodeURIComponent(s.sectionKey)}`, {
+            eyebrow: f.eyebrow.value,
+            heading: f.heading.value,
+            subtitle: f.subtitle.value,
+            description: f.description.value,
+            primaryCtaText: f.primaryCtaText.value,
+            primaryCtaUrl: f.primaryCtaUrl.value,
+            secondaryCtaText: f.secondaryCtaText.value,
+            secondaryCtaUrl: f.secondaryCtaUrl.value,
+            backgroundStyle: f.backgroundStyle.value,
+            status: f.status.value
+          });
+          closeAdminModal();
+          showToast("Homepage section updated");
+          loadHomepageBuilder(el);
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+    };
+  });
+}
+
 async function loadSettings(el) {
-  const res = await api.get("/settings");
+  const res = await api.get("/admin/cms/site-settings");
   const s = res.data.settings;
   el.innerHTML = `
-    <form id="set-form" class="panel" style="display:flex;flex-direction:column;gap:0.85rem;max-width:680px;">
-      <label>Cafe Name <input type="text" name="cafeName" value="${escapeHtml(s.cafeName)}" class="input" /></label>
-      <label>Announcement Bar <input type="text" name="announcementText" value="${escapeHtml(s.announcementText)}" class="input" /></label>
-      <label>Hero Title <input type="text" name="heroTitle" value="${escapeHtml(s.hero?.title || "")}" class="input" /></label>
-      <label>Business Email <input type="email" name="businessEmail" value="${escapeHtml(s.contact?.businessEmail || "")}" class="input" /></label>
-      <label>Business Phone <input type="text" name="businessPhone" value="${escapeHtml(s.contact?.businessPhone || "")}" class="input" /></label>
-      <label>Address <input type="text" name="address" value="${escapeHtml(s.contact?.address || "")}" class="input" /></label>
+    <form id="set-form" class="panel" style="display:flex;flex-direction:column;gap:0.9rem;max-width:780px;">
+      <h3>Brand &amp; Announcement</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <label>Website Name <input type="text" name="cafeName" value="${escapeHtml(s.cafeName || "")}" class="input" /></label>
+        <label>Navbar Brand Wordmark <input type="text" name="brandName" value="${escapeHtml(s.brandName || "SHAYAM")}" class="input" /></label>
+        <label>Logo URL (Light BG) <input type="text" name="logoUrl" value="${escapeHtml(s.logoUrl || "")}" class="input" /></label>
+        <label>Logo URL (Dark BG) <input type="text" name="darkLogoUrl" value="${escapeHtml(s.darkLogoUrl || "")}" class="input" /></label>
+      </div>
+      <label>Brand Description <textarea name="brandDescription" rows="2" class="input">${escapeHtml(s.brandDescription || "")}</textarea></label>
+      <label>Announcement Bar Text <input type="text" name="announcementText" value="${escapeHtml(s.announcementText || "")}" class="input" /></label>
+      <label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" name="announcementEnabled" ${s.announcementEnabled !== false ? "checked" : ""} /> Show Announcement Bar</label>
+
+      <h3>Contact &amp; Location</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <label>Business Email <input type="email" name="businessEmail" value="${escapeHtml(s.contact?.businessEmail || "")}" class="input" /></label>
+        <label>Business Phone <input type="text" name="businessPhone" value="${escapeHtml(s.contact?.businessPhone || "")}" class="input" /></label>
+        <label>WhatsApp Number <input type="text" name="whatsappNumber" value="${escapeHtml(s.contact?.whatsappNumber || "")}" class="input" /></label>
+        <label>Opening Hours <input type="text" name="openingHours" value="${escapeHtml(s.contact?.openingHours || "")}" class="input" /></label>
+      </div>
+      <label>Business Address <input type="text" name="address" value="${escapeHtml(s.contact?.address || "")}" class="input" /></label>
+      <label>Google Maps Link <input type="text" name="googleMapsLink" value="${escapeHtml(s.contact?.googleMapsLink || "")}" class="input" /></label>
+      <label>Google Maps Embed URL <input type="text" name="googleMapsEmbedUrl" value="${escapeHtml(s.contact?.googleMapsEmbedUrl || "")}" class="input" /></label>
+
+      <h3>Regional, Orders &amp; Maintenance</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;">
+        <label>Language <input type="text" name="language" value="${escapeHtml(s.regional?.language || "en")}" class="input" /></label>
+        <label>Timezone <input type="text" name="timezone" value="${escapeHtml(s.regional?.timezone || "Asia/Kolkata")}" class="input" /></label>
+        <label>Currency Symbol <input type="text" name="currencySymbol" value="${escapeHtml(s.regional?.currencySymbol || "₹")}" class="input" /></label>
         <label>Tax Rate (%) <input type="number" name="taxRatePercent" value="${s.orderSettings?.taxRatePercent ?? 5}" class="input" /></label>
         <label>Delivery Fee (₹) <input type="number" name="deliveryFee" value="${s.orderSettings?.deliveryFee ?? 40}" class="input" /></label>
+        <label>Max Guests / Slot <input type="number" name="maxCapacityPerSlot" value="${s.reservationSettings?.maxCapacityPerSlot ?? 24}" class="input" /></label>
       </div>
-      <label>Max Reservation Capacity / Slot <input type="number" name="maxCapacityPerSlot" value="${s.reservationSettings?.maxCapacityPerSlot ?? 24}" class="input" /></label>
-      <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Settings</button>
+      <label>Copyright Text <input type="text" name="copyrightText" value="${escapeHtml(s.copyrightText || "")}" class="input" /></label>
+      <label style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" name="maintenanceEnabled" ${s.maintenance?.enabled ? "checked" : ""} /> Enable Maintenance Banner</label>
+      <label>Maintenance Message <input type="text" name="maintenanceMessage" value="${escapeHtml(s.maintenance?.message || "")}" class="input" /></label>
+
+      <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Global Settings</button>
     </form>
   `;
   document.getElementById("set-form").onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target;
-    await api.put("/admin/settings", {
-      cafeName: f.cafeName.value,
-      announcementText: f.announcementText.value,
-      hero: { title: f.heroTitle.value },
-      contact: { businessEmail: f.businessEmail.value, businessPhone: f.businessPhone.value, address: f.address.value },
-      orderSettings: { taxRatePercent: Number(f.taxRatePercent.value), deliveryFee: Number(f.deliveryFee.value) },
-      reservationSettings: { maxCapacityPerSlot: Number(f.maxCapacityPerSlot.value) }
-    });
-    showToast("Settings saved");
+    try {
+      await api.put("/admin/cms/site-settings", {
+        cafeName: f.cafeName.value,
+        brandName: f.brandName.value,
+        logoUrl: f.logoUrl.value,
+        darkLogoUrl: f.darkLogoUrl.value,
+        brandDescription: f.brandDescription.value,
+        announcementText: f.announcementText.value,
+        announcementEnabled: f.announcementEnabled.checked,
+        copyrightText: f.copyrightText.value,
+        contact: {
+          businessEmail: f.businessEmail.value,
+          businessPhone: f.businessPhone.value,
+          whatsappNumber: f.whatsappNumber.value,
+          openingHours: f.openingHours.value,
+          address: f.address.value,
+          googleMapsLink: f.googleMapsLink.value,
+          googleMapsEmbedUrl: f.googleMapsEmbedUrl.value
+        },
+        regional: {
+          language: f.language.value,
+          timezone: f.timezone.value,
+          currencySymbol: f.currencySymbol.value
+        },
+        orderSettings: {
+          taxRatePercent: Number(f.taxRatePercent.value),
+          deliveryFee: Number(f.deliveryFee.value)
+        },
+        reservationSettings: {
+          maxCapacityPerSlot: Number(f.maxCapacityPerSlot.value)
+        },
+        maintenance: {
+          enabled: f.maintenanceEnabled.checked,
+          message: f.maintenanceMessage.value
+        }
+      });
+      showToast("Global website settings saved");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
   };
 }
 

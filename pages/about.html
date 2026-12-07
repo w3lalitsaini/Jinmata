@@ -19,18 +19,19 @@
     <main>
       <section class="ed-page-header">
         <div class="ed-container">
-          <span class="ed-eyebrow"><span class="ed-eyebrow-num">01 /</span> BRAND STORY</span>
+          <span class="ed-eyebrow" id="about-eyebrow"><span class="ed-eyebrow-num">01 /</span> BRAND STORY</span>
           <h1 class="ed-page-title" id="about-title">Crafted in Jaipur</h1>
+          <p id="about-hero-desc" style="color:var(--text-muted);max-width:680px;margin-top:0.65rem;"></p>
         </div>
       </section>
 
       <section class="ed-page-band">
         <div class="ed-container ed-split-panel" style="align-items:center;">
           <div style="border:1px solid var(--ink);">
-            <img src="/images/2.jpg" alt="Shayam Cafe interior seating" width="640" height="480" loading="eager" style="width:100%;aspect-ratio:4/3;object-fit:cover;" />
+            <img id="about-story-img" src="/images/2.jpg" alt="Shayam Cafe interior seating" width="640" height="480" loading="eager" style="width:100%;aspect-ratio:4/3;object-fit:cover;" />
           </div>
           <div class="ed-box">
-            <h2 style="font-size:1.75rem;margin-bottom:1rem;">Slow Mornings &amp; Honest Ingredients</h2>
+            <h2 id="about-intro-title" style="font-size:1.75rem;margin-bottom:1rem;">Slow Mornings &amp; Honest Ingredients</h2>
             <p id="about-story" style="color:var(--text-muted);margin-bottom:1rem;">
               Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
             </p>
@@ -44,6 +45,8 @@
           </div>
         </div>
       </section>
+
+      <div id="about-dynamic-sections"></div>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/about.js"></script>

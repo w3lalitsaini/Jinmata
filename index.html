@@ -48,28 +48,28 @@
   <body>
     <div id="site-header"></div>
 
-    <main>
+    <main id="home-main" style="display:flex;flex-direction:column;">
       <!-- B. Immersive Asymmetric Hero -->
-      <section class="ed-hero">
+      <section class="ed-hero" data-section-key="hero" style="order:1;">
         <div class="ed-container ed-hero-grid">
           <div>
             <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-              <span class="ed-eyebrow gs-hero"><span class="ed-eyebrow-num">00 /</span> JAIPUR · COFFEE &amp; KITCHEN</span>
+              <span class="ed-eyebrow gs-hero" id="hero-eyebrow"><span class="ed-eyebrow-num">00 /</span> JAIPUR · COFFEE &amp; KITCHEN</span>
               <span id="hero-live-status" class="ed-tag gs-hero">● Open Now</span>
             </div>
-            <h1 class="ed-hero-display gs-hero">
+            <h1 class="ed-hero-display gs-hero" id="hero-heading">
               SHAYAM<br /><span>CAFÉ.</span>
             </h1>
             <p class="ed-hero-lead gs-hero" id="hero-subtitle">
               Single-origin Indian Arabica, cold-pressed seasonal juices, and a scratch kitchen serving warm plates from morning till late evening.
             </p>
             <div class="ed-hero-actions gs-hero">
-              <a href="/menu" class="ed-btn ed-btn-accent">Explore Menu →</a>
-              <a href="/reservation" class="ed-btn ed-btn-outline">Book a Table</a>
+              <a href="/menu" id="hero-primary-cta" class="ed-btn ed-btn-accent">Explore Menu →</a>
+              <a href="/reservation" id="hero-secondary-cta" class="ed-btn ed-btn-outline">Book a Table</a>
             </div>
             <div class="ed-hero-meta gs-hero">
               <span><strong>Hours:</strong> <span id="hero-hours-text">Mon–Sun · 8:00 AM – 10:30 PM</span></span>
-              <span><strong>Location:</strong> <span id="hero-loc-short">C-Scheme, Jaipur</span></span>
+              <span><strong>Location:</strong> <span id="hero-loc-short">Jaipur, Rajasthan</span></span>
             </div>
           </div>
 
@@ -97,26 +97,26 @@
       </section>
 
       <!-- C. Brand Introduction Manifesto -->
-      <section class="ed-manifesto">
+      <section class="ed-manifesto" data-section-key="brand_intro" style="order:2;">
         <div class="ed-container">
-          <span class="ed-eyebrow" style="color:rgba(245,241,232,0.6);margin-bottom:1.25rem;">
+          <span class="ed-eyebrow" id="brand-intro-eyebrow" style="color:rgba(245,241,232,0.6);margin-bottom:1.25rem;">
             <span class="ed-eyebrow-num">01 /</span> BRAND STATEMENT
           </span>
-          <p class="ed-manifesto-text">
+          <p class="ed-manifesto-text" id="brand-intro-text">
             A neighborhood space built around <mark>slow-brewed coffee</mark>, honest seasonal produce, and unhurried conversation—crafted fresh every morning.
           </p>
         </div>
       </section>
 
       <!-- D. Featured Menu -->
-      <section class="ed-section">
+      <section class="ed-section" data-section-key="featured_menu" style="order:3;">
         <div class="ed-container">
           <div class="ed-section-head">
             <div>
-              <span class="ed-eyebrow"><span class="ed-eyebrow-num">02 /</span> CURATED PICKS</span>
-              <h2 class="ed-section-title">Featured Menu</h2>
+              <span class="ed-eyebrow" id="featured-eyebrow"><span class="ed-eyebrow-num">02 /</span> CURATED PICKS</span>
+              <h2 class="ed-section-title" id="featured-heading">Featured Menu</h2>
             </div>
-            <a href="/menu" class="ed-btn ed-btn-outline ed-btn-sm">Full Digital Menu →</a>
+            <a href="/menu" id="featured-cta" class="ed-btn ed-btn-outline ed-btn-sm">Full Digital Menu →</a>
           </div>
           <div id="home-featured-grid" class="ed-featured-grid">
             <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
@@ -125,7 +125,7 @@
       </section>
 
       <!-- E. Food Experience Collage -->
-      <section class="ed-section ed-section-alt">
+      <section class="ed-section ed-section-alt" style="order:4;">
         <div class="ed-container">
           <div class="ed-section-head">
             <div>
@@ -146,12 +146,12 @@
       </section>
 
       <!-- F. Dynamic Categories Index -->
-      <section class="ed-section">
+      <section class="ed-section" data-section-key="categories" style="order:4;">
         <div class="ed-container">
           <div class="ed-section-head">
             <div>
-              <span class="ed-eyebrow"><span class="ed-eyebrow-num">04 /</span> CATALOGUE INDEX</span>
-              <h2 class="ed-section-title">Explore by Category</h2>
+              <span class="ed-eyebrow" id="categories-eyebrow"><span class="ed-eyebrow-num">04 /</span> CATALOGUE INDEX</span>
+              <h2 class="ed-section-title" id="categories-heading">Explore by Category</h2>
             </div>
           </div>
           <div id="home-categories-list" class="ed-cat-list"></div>
@@ -159,9 +159,10 @@
       </section>
 
       <!-- G. Cafe Story -->
-      <section class="ed-section ed-section-alt">
+      <section class="ed-section ed-section-alt" data-section-key="about_preview" style="order:5;">
         <div class="ed-container ed-story-grid">
           <img
+            id="home-story-img"
             src="/images/1.jpg"
             alt="Inside Shayam Cafe dining room"
             width="640"
@@ -169,37 +170,37 @@
             loading="lazy"
           />
           <div>
-            <span class="ed-eyebrow"><span class="ed-eyebrow-num">05 /</span> OUR STORY</span>
+            <span class="ed-eyebrow" id="home-story-eyebrow"><span class="ed-eyebrow-num">05 /</span> OUR STORY</span>
             <h2 class="ed-section-title" id="home-story-title" style="margin-bottom:1rem;">Crafted in Jaipur</h2>
             <p id="home-story-text" style="color:var(--text-muted);margin-bottom:1.5rem;font-size:1.02rem;">
               Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
             </p>
-            <a href="/about" class="ed-btn ed-btn-ink">Read Full Story</a>
+            <a href="/about" id="home-story-cta" class="ed-btn ed-btn-ink">Read Full Story</a>
           </div>
         </div>
       </section>
 
       <!-- H. Editorial Gallery -->
-      <section class="ed-section">
+      <section class="ed-section" data-section-key="gallery_preview" style="order:9;">
         <div class="ed-container">
           <div class="ed-section-head">
             <div>
-              <span class="ed-eyebrow"><span class="ed-eyebrow-num">06 /</span> VISUAL JOURNAL</span>
-              <h2 class="ed-section-title">Cafe Moments</h2>
+              <span class="ed-eyebrow" id="home-gallery-eyebrow"><span class="ed-eyebrow-num">06 /</span> VISUAL JOURNAL</span>
+              <h2 class="ed-section-title" id="home-gallery-heading">Cafe Moments</h2>
             </div>
-            <a href="/gallery" class="ed-btn ed-btn-outline ed-btn-sm">All Photos →</a>
+            <a href="/gallery" id="home-gallery-cta" class="ed-btn ed-btn-outline ed-btn-sm">All Photos →</a>
           </div>
           <div id="home-gallery-grid" class="ed-gallery-collage"></div>
         </div>
       </section>
 
       <!-- I. Authentic Testimonials (Shown only when verified reviews exist) -->
-      <section id="home-reviews-section" class="ed-section ed-section-alt hidden">
+      <section id="home-reviews-section" class="ed-section ed-section-alt hidden" data-section-key="testimonials" style="order:10;">
         <div class="ed-container">
           <div class="ed-section-head">
             <div>
-              <span class="ed-eyebrow"><span class="ed-eyebrow-num">07 /</span> GUEST VOICES</span>
-              <h2 class="ed-section-title">Verified Reviews</h2>
+              <span class="ed-eyebrow" id="home-reviews-eyebrow"><span class="ed-eyebrow-num">07 /</span> GUEST VOICES</span>
+              <h2 class="ed-section-title" id="home-reviews-heading">Verified Reviews</h2>
             </div>
             <div style="display:flex;gap:0.5rem;">
               <button type="button" id="prev-review-btn" class="ed-btn ed-btn-outline ed-btn-sm" aria-label="Previous review">← Prev</button>
@@ -211,11 +212,11 @@
       </section>
 
       <!-- J. Location & Visit -->
-      <section class="ed-section">
+      <section class="ed-section" data-section-key="location" style="order:12;">
         <div class="ed-container ed-visit-grid">
           <div style="border:1px solid var(--ink);background:var(--white);padding:2rem;">
-            <span class="ed-eyebrow"><span class="ed-eyebrow-num">08 /</span> VISIT US</span>
-            <h2 class="ed-section-title" style="margin-bottom:1.25rem;">Find the Cafe</h2>
+            <span class="ed-eyebrow" id="home-loc-eyebrow"><span class="ed-eyebrow-num">08 /</span> VISIT US</span>
+            <h2 class="ed-section-title" id="home-loc-heading" style="margin-bottom:1.25rem;">Find the Cafe</h2>
             <p style="margin-bottom:0.6rem;"><strong>Address:</strong> <span id="home-loc-address">123 Heritage Lane, C-Scheme, Jaipur</span></p>
             <p style="margin-bottom:0.6rem;"><strong>Phone:</strong> <span id="home-loc-phone">+91 98765 43210</span></p>
             <p style="margin-bottom:0.6rem;"><strong>Email:</strong> <span id="home-loc-email">hello@shayamcafe.com</span></p>
@@ -240,12 +241,12 @@
       </section>
 
       <!-- K. Final Editorial CTA -->
-      <section class="ed-final-cta">
+      <section class="ed-final-cta" data-section-key="final_cta" style="order:14;">
         <div class="ed-container">
-          <h2>Ready for your next cup? Explore the menu or reserve your table.</h2>
+          <h2 id="final-cta-heading">Ready for your next cup? Explore the menu or reserve your table.</h2>
           <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
-            <a href="/menu" class="ed-btn ed-btn-ink">Open Digital Menu →</a>
-            <a href="/reservation" class="ed-btn ed-btn-outline" style="border-color:var(--white);color:var(--white);">Reserve a Table</a>
+            <a href="/menu" id="final-cta-primary" class="ed-btn ed-btn-ink">Open Digital Menu →</a>
+            <a href="/reservation" id="final-cta-secondary" class="ed-btn ed-btn-outline" style="border-color:var(--white);color:var(--white);">Reserve a Table</a>
           </div>
         </div>
       </section>

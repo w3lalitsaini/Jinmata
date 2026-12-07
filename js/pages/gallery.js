@@ -9,21 +9,66 @@ async function initGallery() {
   initEdFooter();
 
   const grid = document.getElementById("gallery-grid");
+  const filtersEl = document.getElementById("gallery-filters");
+  let currentItems = [];
+  let activeLightboxIndex = -1;
 
-  async function load(cat = "All") {
+  function renderFilterPills(categories = [], selected = "All") {
+    const names = ["All", ...categories.map((c) => c.name)];
+    filtersEl.innerHTML = names
+      .map(
+        (name) =>
+          `<button type="button" class="pill-btn ${name === selected ? "active" : ""}" data-cat="${escapeHtml(name)}">${escapeHtml(name)}</button>`
+      )
+      .join("");
+  }
+
+  function showLightboxAt(index) {
+    if (!currentItems.length) return;
+    activeLightboxIndex = (index + currentItems.length) % currentItems.length;
+    const item = currentItems[activeLightboxIndex];
+    const url = resolveImageUrl(item.imageUrl, 1200);
+    const alt = item.altText || item.title;
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.75rem;">
+        <div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <span style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(item.category)}</span>
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <button type="button" class="ed-btn ed-btn-outline ed-btn-sm" id="lb-prev" aria-label="Previous image">←</button>
+          <button type="button" class="ed-btn ed-btn-outline ed-btn-sm" id="lb-next" aria-label="Next image">→</button>
+          <button type="button" class="ed-btn ed-btn-ink ed-btn-sm" id="close-lb" aria-label="Close lightbox">✕</button>
+        </div>
+      </div>
+      <img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;" />
+      ${item.caption ? `<p style="margin-top:0.75rem;font-weight:500;">${escapeHtml(item.caption)}</p>` : ""}
+      ${item.description ? `<p style="margin-top:0.35rem;color:var(--text-muted);font-size:0.9rem;">${escapeHtml(item.description)}</p>` : ""}
+    `);
+    document.getElementById("close-lb").onclick = closeModal;
+    document.getElementById("lb-prev").onclick = () => showLightboxAt(activeLightboxIndex - 1);
+    document.getElementById("lb-next").onclick = () => showLightboxAt(activeLightboxIndex + 1);
+  }
+
+  async function load(cat = "All", renderCats = false) {
     try {
-      const res = await api.get(`/gallery?category=${encodeURIComponent(cat)}`);
-      const items = res.data.items || [];
-      if (!items.length) {
+      const res = await api.get(`/cms/gallery?category=${encodeURIComponent(cat)}`).catch(() =>
+        api.get(`/gallery?category=${encodeURIComponent(cat)}`)
+      );
+      currentItems = res.data.items || [];
+      if (renderCats && Array.isArray(res.data.categories) && res.data.categories.length) {
+        renderFilterPills(res.data.categories, cat);
+      }
+      if (!currentItems.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No gallery images in this category.</div>`;
         return;
       }
-      grid.innerHTML = items
+      grid.innerHTML = currentItems
         .map(
-          (g) => `
-        <div class="ed-gallery-card js-lightbox" data-url="${escapeHtml(resolveImageUrl(g.imageUrl, 1000))}" data-title="${escapeHtml(g.title)}" data-caption="${escapeHtml(g.caption || "")}">
-          <img src="${escapeHtml(resolveImageUrl(g.imageUrl, 600))}" alt="${escapeHtml(g.title)}" width="400" height="300" loading="lazy" />
-          <div class="ed-gallery-cap">${escapeHtml(g.title)}</div>
+          (g, idx) => `
+        <div class="ed-gallery-card js-lightbox" data-idx="${idx}" tabindex="0" role="button" aria-label="Open ${escapeHtml(g.title)}">
+          <img src="${escapeHtml(resolveImageUrl(g.imageUrl, 600))}" alt="${escapeHtml(g.altText || g.title)}" width="400" height="300" loading="lazy" />
+          <div class="ed-gallery-cap">${g.isFeatured ? "★ " : ""}${escapeHtml(g.title)}</div>
         </div>
       `
         )
@@ -33,29 +78,29 @@ async function initGallery() {
     }
   }
 
-  document.getElementById("gallery-filters").addEventListener("click", (e) => {
+  filtersEl.addEventListener("click", (e) => {
     const btn = e.target.closest(".pill-btn");
     if (!btn) return;
-    document.querySelectorAll("#gallery-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+    filtersEl.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    load(btn.dataset.cat);
+    load(btn.dataset.cat, false);
   });
 
   grid.addEventListener("click", (e) => {
     const card = e.target.closest(".js-lightbox");
     if (!card) return;
-    openModal(`
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-        <h3>${escapeHtml(card.dataset.title)}</h3>
-        <button type="button" class="icon-btn" id="close-lb">✕</button>
-      </div>
-      <img src="${escapeHtml(card.dataset.url)}" alt="${escapeHtml(card.dataset.title)}" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;" />
-      <p style="margin-top:0.75rem;color:var(--stone);">${escapeHtml(card.dataset.caption)}</p>
-    `);
-    document.getElementById("close-lb").onclick = closeModal;
+    showLightboxAt(Number(card.dataset.idx));
   });
 
-  await load("All");
+  grid.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".js-lightbox");
+    if (!card) return;
+    e.preventDefault();
+    showLightboxAt(Number(card.dataset.idx));
+  });
+
+  await load("All", true);
 }
 
 initGallery();
