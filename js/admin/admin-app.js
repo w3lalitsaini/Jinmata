@@ -24,6 +24,12 @@ document.addEventListener("submit", () => {
   hasUnsavedChanges = false;
 });
 
+window.addEventListener("unhandledrejection", (e) => {
+  if (e.reason?.message) {
+    showToast(e.reason.message, "error");
+  }
+});
+
 const NAV_LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
