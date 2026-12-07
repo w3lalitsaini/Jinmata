@@ -68,6 +68,13 @@ export const api = {
       0
     );
   },
+  patch(path, body, { signal } = {}) {
+    return executeFetch(
+      path,
+      { method: "PATCH", body: body instanceof FormData ? body : JSON.stringify(body), signal },
+      0
+    );
+  },
   delete(path, { signal } = {}) {
     return executeFetch(path, { method: "DELETE", signal }, 0);
   }

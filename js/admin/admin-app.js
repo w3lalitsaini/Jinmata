@@ -1,4 +1,5 @@
 import { api } from "../core/api.js";
+import { CONFIG } from "../core/config.js";
 import { getCurrentUser, setCurrentUser, logoutUser } from "../core/auth.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
@@ -9,6 +10,8 @@ const page = root.dataset.page;
 const NAV_LINKS = [
   { key: "overview", href: "/admin", label: "Overview" },
   { key: "orders", href: "/admin/orders", label: "Orders" },
+  { key: "invoices", href: "/admin/invoices", label: "Invoices" },
+  { key: "email-logs", href: "/admin/email-logs", label: "Email Logs" },
   { key: "products", href: "/admin/products", label: "Products" },
   { key: "categories", href: "/admin/categories", label: "Categories" },
   { key: "reservations", href: "/admin/reservations", label: "Reservations" },
@@ -118,6 +121,8 @@ async function initAdmin() {
   try {
     if (page === "overview") await loadOverview(content);
     else if (page === "orders") await loadOrders(content);
+    else if (page === "invoices") await loadInvoices(content);
+    else if (page === "email-logs") await loadEmailLogs(content);
     else if (page === "products") await loadProducts(content);
     else if (page === "categories") await loadCategories(content);
     else if (page === "reservations") await loadReservations(content);
@@ -218,7 +223,7 @@ async function loadOrders(el) {
   el.innerHTML = `
     <div class="panel table-wrap">
       <table>
-        <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Invoice</th></tr></thead>
+        <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
           ${orders
             .map(
@@ -230,7 +235,14 @@ async function loadOrders(el) {
               <td>₹${o.pricing.grandTotal}</td>
               <td>${escapeHtml(o.paymentMethod.toUpperCase())} (${escapeHtml(o.paymentStatus)})</td>
               <td><select class="select js-status" data-id="${o._id}">${statuses.map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
-              <td><button type="button" class="btn btn-primary btn-sm js-inv" data-id="${o._id}">Print</button></td>
+              <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm js-inv" data-id="${o._id}">Print</button>
+                ${
+                  o.paymentMethod === "cod" && o.paymentStatus === "pending" && o.status !== "Cancelled"
+                    ? `<button type="button" class="btn btn-accent btn-sm js-cod" data-id="${o._id}">Collect COD</button>`
+                    : ""
+                }
+              </td>
             </tr>
           `
             )
@@ -243,11 +255,23 @@ async function loadOrders(el) {
   el.querySelectorAll(".js-status").forEach((sel) => {
     sel.onchange = async () => {
       try {
-        await api.put(`/admin/orders/${sel.dataset.id}/status`, { status: sel.value });
+        await api.patch(`/admin/orders/${sel.dataset.id}/status`, { status: sel.value });
         showToast(`Status updated to ${sel.value}`);
       } catch (err) {
         showToast(err.message, "error");
         loadOrders(el);
+      }
+    };
+  });
+
+  el.querySelectorAll(".js-cod").forEach((btn) => {
+    btn.onclick = async () => {
+      try {
+        await api.patch(`/admin/orders/${btn.dataset.id}/collect-payment`, {});
+        showToast("COD payment collected & invoice updated");
+        loadOrders(el);
+      } catch (err) {
+        showToast(err.message, "error");
       }
     };
   });
@@ -426,8 +450,8 @@ async function loadCustomers(el) {
   const customers = res.data.customers || [];
   el.innerHTML = `
     <div class="panel table-wrap">
-      <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody>${customers.map((c) => `<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.email)}</td><td>${escapeHtml(c.phone || "-")}</td><td>${c.isActive ? "Active" : "Suspended"}</td><td><button type="button" class="btn btn-primary btn-sm js-tc" data-id="${c._id}">${c.isActive ? "Suspend" : "Activate"}</button></td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Loyalty Pts</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${customers.map((c) => `<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.email)}</td><td>${c.isEmailVerified ? "Verified" : "Pending"}</td><td>${c.loyaltyPoints || 0}</td><td>${c.isActive ? "Active" : "Suspended"}</td><td><button type="button" class="btn btn-primary btn-sm js-tc" data-id="${c._id}">${c.isActive ? "Suspend" : "Activate"}</button></td></tr>`).join("")}</tbody></table>
     </div>
   `;
   el.querySelectorAll(".js-tc").forEach((b) => {
@@ -564,6 +588,115 @@ async function loadReviews(el) {
       await api.delete(`/admin/reviews/${b.dataset.id}`);
       showToast("Review deleted");
       loadReviews(el);
+    };
+  });
+}
+
+async function loadInvoices(el) {
+  const res = await api.get("/admin/invoices");
+  const invoices = res.data.invoices || [];
+  el.innerHTML = `
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Invoice #</th><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${invoices
+            .map(
+              (inv) => `
+            <tr>
+              <td><strong>${escapeHtml(inv.invoiceNumber)}</strong></td>
+              <td>${escapeHtml(inv.snapshot?.orderNumber || "-")}</td>
+              <td>${escapeHtml(inv.snapshot?.customerDetails?.name || "-")}<br><small>${escapeHtml(inv.snapshot?.customerDetails?.email || "")}</small></td>
+              <td>₹${inv.snapshot?.pricing?.grandTotal || 0}</td>
+              <td>${escapeHtml(inv.paymentStatus)}</td>
+              <td>${escapeHtml(inv.emailStatus)}</td>
+              <td style="display:flex;gap:0.35rem;">
+                <button type="button" class="btn btn-primary btn-sm js-adm-pdf" data-id="${inv._id}" data-num="${escapeHtml(inv.invoiceNumber)}">PDF</button>
+                <button type="button" class="btn btn-accent btn-sm js-adm-resend" data-id="${inv._id}">Resend</button>
+              </td>
+            </tr>
+          `
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  el.querySelectorAll(".js-adm-pdf").forEach((b) => {
+    b.onclick = async () => {
+      const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+      const r = await fetch(`${CONFIG.API_BASE}/invoices/${b.dataset.id}/download`, {
+        credentials: "include",
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!r.ok) return showToast("Unable to download PDF", "error");
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${b.dataset.num}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+  });
+
+  el.querySelectorAll(".js-adm-resend").forEach((b) => {
+    b.onclick = async () => {
+      try {
+        await api.post(`/admin/invoices/${b.dataset.id}/resend`, {});
+        showToast("Invoice email resent");
+        loadInvoices(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+  });
+}
+
+async function loadEmailLogs(el) {
+  const res = await api.get("/admin/email-logs");
+  const logs = res.data.logs || [];
+  el.innerHTML = `
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Recipient</th><th>Subject</th><th>Status</th><th>Attempts</th><th>Error</th><th>Action</th></tr></thead>
+        <tbody>
+          ${logs
+            .map(
+              (l) => `
+            <tr>
+              <td>${escapeHtml(l.type)}</td>
+              <td>${escapeHtml(l.recipient)}</td>
+              <td>${escapeHtml(l.subject)}</td>
+              <td>${escapeHtml(l.status)}</td>
+              <td>${l.attempts}</td>
+              <td style="color:#B83227;">${escapeHtml(l.errorMessage || "-")}</td>
+              <td>${
+                l.status === "failed" && l.type === "invoice_email"
+                  ? `<button type="button" class="btn btn-accent btn-sm js-retry-email" data-id="${l._id}">Retry</button>`
+                  : "-"
+              }</td>
+            </tr>
+          `
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  el.querySelectorAll(".js-retry-email").forEach((b) => {
+    b.onclick = async () => {
+      try {
+        await api.post(`/admin/email-logs/${b.dataset.id}/retry`, {});
+        showToast("Retry processed");
+        loadEmailLogs(el);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
     };
   });
 }

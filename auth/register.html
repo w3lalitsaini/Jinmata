@@ -13,15 +13,29 @@
   <body>
     <div id="site-header"></div>
     <main class="ed-page-band">
-      <div class="ed-container" style="max-width:460px;">
+      <div class="ed-container" style="max-width:480px;">
         <form id="register-form" class="ed-box ed-form-stack">
           <span class="ed-eyebrow">JOIN SHAYAM CAFE</span>
           <h1 style="font-size:2rem;">Create Account</h1>
           <div class="ed-form-group"><label for="rg-name">Full Name</label><input id="rg-name" type="text" name="name" required class="input" /></div>
-          <div class="ed-form-group"><label for="rg-phone">Phone</label><input id="rg-phone" type="tel" name="phone" class="input" /></div>
+          <div class="ed-form-group"><label for="rg-phone">Mobile Number</label><input id="rg-phone" type="tel" name="phone" required class="input" placeholder="+91 98765 43210" /></div>
           <div class="ed-form-group"><label for="rg-email">Email</label><input id="rg-email" type="email" name="email" required class="input" /></div>
-          <div class="ed-form-group"><label for="rg-pass">Password (min 8 chars)</label><input id="rg-pass" type="password" name="password" required minlength="8" class="input" /></div>
-          <button type="submit" class="ed-btn ed-btn-accent ed-btn-full">Register →</button>
+          <div class="ed-form-group">
+            <label for="rg-pass">Password (min 8 chars)</label>
+            <div style="display:flex;gap:0.4rem;">
+              <input id="rg-pass" type="password" name="password" required minlength="8" class="input" />
+              <button type="button" class="ed-btn ed-btn-outline ed-btn-sm js-toggle-pass" data-target="rg-pass">Show</button>
+            </div>
+          </div>
+          <div class="ed-form-group">
+            <label for="rg-confirm">Confirm Password</label>
+            <input id="rg-confirm" type="password" name="confirmPassword" required minlength="8" class="input" />
+          </div>
+          <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;cursor:pointer;">
+            <input type="checkbox" name="acceptTerms" required />
+            <span>I accept the <a href="/terms" style="text-decoration:underline;">Terms &amp; Conditions</a> and <a href="/privacy-policy" style="text-decoration:underline;">Privacy Policy</a>.</span>
+          </label>
+          <button type="submit" id="rg-submit" class="ed-btn ed-btn-accent ed-btn-full">Register &amp; Send OTP →</button>
           <a href="/login" style="font-size:0.86rem;color:var(--accent-primary);font-weight:600;">Already have an account? Sign In</a>
         </form>
       </div>

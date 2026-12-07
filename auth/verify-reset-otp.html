@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Reset OTP — SHAYAM CAFE</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <main class="ed-page-band">
+      <div class="ed-container" style="max-width:480px;">
+        <form id="verify-reset-otp-form" class="ed-box ed-form-stack" data-otp-mode="password_reset">
+          <span class="ed-eyebrow">PASSWORD RECOVERY</span>
+          <h1 style="font-size:1.95rem;">Verify Reset OTP</h1>
+          <p id="otp-subtitle" style="font-size:0.9rem;color:var(--text-muted);">Enter the 6-digit password reset code sent to your email.</p>
+
+          <div class="ed-form-group">
+            <label for="otp-email-input">Email</label>
+            <input id="otp-email-input" type="email" name="email" required class="input" />
+          </div>
+
+          <div class="ed-form-group">
+            <label>6-Digit Reset Code</label>
+            <div id="otp-boxes" style="display:grid;grid-template-columns:repeat(6,1fr);gap:0.5rem;">
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 1" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 2" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 3" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 4" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 5" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+              <input type="text" inputmode="numeric" maxlength="1" class="input js-otp-digit" aria-label="Digit 6" style="text-align:center;font-size:1.35rem;font-weight:700;" />
+            </div>
+          </div>
+
+          <p id="otp-feedback" style="font-size:0.86rem;min-height:1.2em;" aria-live="polite"></p>
+          <button type="submit" id="otp-verify-btn" class="ed-btn ed-btn-ink ed-btn-full">Verify Code →</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;">
+            <span id="otp-timer" style="color:var(--text-muted);">Resend available in 60s</span>
+            <button type="button" id="resend-otp-btn" class="ed-btn ed-btn-outline ed-btn-sm" disabled>Resend OTP</button>
+          </div>
+        </form>
+      </div>
+    </main>
+    <div id="site-footer"></div>
+    <script type="module" src="/js/pages/auth.js"></script>
+  </body>
+</html>
