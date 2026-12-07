@@ -3,45 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Reserve a Table — Shayam Cafe</title>
+    <title>Reserve a Table — SHAYAM CAFE</title>
     <meta name="description" content="Check live seating availability and reserve a table at Shayam Cafe." />
     <link rel="canonical" href="https://shayam-cafe.vercel.app/reservation" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container" style="max-width:760px;">
-        <div class="section-header">
-          <span class="section-eyebrow">Dine With Us</span>
-          <h1 class="section-title">Table Reservations</h1>
-          <p class="section-desc">Select a date to view live seating availability and book your table.</p>
+    <main>
+      <section class="ed-page-header">
+        <div class="ed-container">
+          <span class="ed-eyebrow"><span class="ed-eyebrow-num">04 /</span> TABLE BOOKING</span>
+          <h1 class="ed-page-title">Reserve a Table</h1>
         </div>
-        <form id="reservation-form" class="card-panel form-stack">
-          <div class="grid-2" style="gap:1rem;">
-            <div class="form-group"><label for="r-name">Full Name</label><input id="r-name" type="text" name="customerName" required class="input" /></div>
-            <div class="form-group"><label for="r-email">Email</label><input id="r-email" type="email" name="email" required class="input" /></div>
+      </section>
+
+      <section class="ed-page-band">
+        <div class="ed-container ed-split-panel">
+          <div class="ed-box-dark ed-form-stack">
+            <h2 style="font-size:1.5rem;color:var(--accent-secondary);">Dine-In Experience</h2>
+            <p style="color:rgba(245,241,232,0.82);">Select your preferred date and view real-time seating availability across our dining slots.</p>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:0.55rem;font-size:0.9rem;color:rgba(245,241,232,0.78);margin-top:0.5rem;">
+              <li>• Instant capacity check</li>
+              <li>• Tables held for 15 minutes past slot time</li>
+              <li>• Cancel anytime from your account</li>
+            </ul>
+            <img src="/images/3.jpg" alt="Shayam Cafe dining table" width="520" height="320" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;margin-top:0.75rem;border:1px solid rgba(245,241,232,0.2);" />
           </div>
-          <div class="grid-2" style="gap:1rem;">
-            <div class="form-group"><label for="r-phone">Phone Number</label><input id="r-phone" type="tel" name="phone" required class="input" /></div>
-            <div class="form-group"><label for="r-guests">Guests</label><input id="r-guests" type="number" name="guests" min="1" max="20" value="2" required class="input" /></div>
-          </div>
-          <div class="form-group"><label for="r-date">Date</label><input id="r-date" type="date" name="date" required class="input" /></div>
-          <div class="form-group">
-            <label>Available Time Slots</label>
-            <div id="res-slots" class="slot-grid">Loading slots...</div>
-            <input type="hidden" name="timeSlot" id="r-slot" required />
-          </div>
-          <div class="form-group"><label for="r-notes">Special Requests</label><textarea id="r-notes" name="specialRequests" rows="3" class="textarea" placeholder="Window seating, birthday, allergies..."></textarea></div>
-          <button type="submit" class="btn btn-primary">Confirm Reservation</button>
-        </form>
-      </div>
+
+          <form id="reservation-form" class="ed-box ed-form-stack">
+            <div class="grid-2">
+              <div class="ed-form-group"><label for="r-name">Full Name</label><input id="r-name" type="text" name="customerName" required class="input" /></div>
+              <div class="ed-form-group"><label for="r-email">Email</label><input id="r-email" type="email" name="email" required class="input" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="ed-form-group"><label for="r-phone">Phone</label><input id="r-phone" type="tel" name="phone" required class="input" /></div>
+              <div class="ed-form-group"><label for="r-guests">Guests</label><input id="r-guests" type="number" name="guests" min="1" max="20" value="2" required class="input" /></div>
+            </div>
+            <div class="ed-form-group"><label for="r-date">Date</label><input id="r-date" type="date" name="date" required class="input" /></div>
+            <div class="ed-form-group">
+              <label>Available Slots</label>
+              <div id="res-slots" class="slot-grid">Loading slots...</div>
+              <input type="hidden" name="timeSlot" id="r-slot" required />
+            </div>
+            <div class="ed-form-group"><label for="r-notes">Special Requests</label><textarea id="r-notes" name="specialRequests" rows="3" class="textarea" placeholder="Window seating, birthday, allergies..."></textarea></div>
+            <button type="submit" class="ed-btn ed-btn-accent ed-btn-full">Confirm Reservation →</button>
+          </form>
+        </div>
+      </section>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/reservation.js"></script>

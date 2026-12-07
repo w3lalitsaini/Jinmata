@@ -1,10 +1,10 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 
 async function initAbout() {
-  await initNavbar("/about");
-  initFooter();
+  await initEdNavbar("/about");
+  initEdFooter();
   try {
     const res = await api.get("/settings");
     const about = res.data.settings?.about;

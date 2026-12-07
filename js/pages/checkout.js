@@ -1,14 +1,14 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { getCurrentUser } from "../core/auth.js";
 import { getCartItems, clearCart, getTableCode } from "../core/cart.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml } from "../utils/sanitize.js";
 
 async function initCheckout() {
-  await initNavbar("/checkout");
-  initFooter();
+  await initEdNavbar("/checkout");
+  initEdFooter();
 
   const root = document.getElementById("checkout-root");
   const items = await getCartItems();
@@ -56,8 +56,8 @@ async function initCheckout() {
   ].filter(Boolean);
 
   root.innerHTML = `
-    <div class="grid-2" style="align-items:start;">
-      <form id="checkout-form" class="card-panel form-stack">
+    <div class="ed-split-panel">
+      <form id="checkout-form" class="ed-box ed-form-stack">
         <h2>Customer &amp; Order Details</h2>
         <div class="form-group"><label for="co-name">Full Name</label><input id="co-name" type="text" name="name" required class="input" value="${escapeHtml(user?.name || "")}" /></div>
         <div class="form-group"><label for="co-email">Email</label><input id="co-email" type="email" name="email" required class="input" value="${escapeHtml(user?.email || "")}" /></div>
@@ -79,9 +79,9 @@ async function initCheckout() {
           <select id="co-pay" name="paymentMethod" class="select">${paymentOptions.join("")}</select>
           ${orderCfg.enableRazorpay && !user ? `<small style="color:var(--stone);">Sign in to pay online with Razorpay.</small>` : ""}
         </div>
-        <button type="submit" id="place-order-btn" class="btn btn-accent btn-full">Place Order</button>
+        <button type="submit" id="place-order-btn" class="ed-btn ed-btn-accent ed-btn-full">Place Order</button>
       </form>
-      <div class="card-panel" id="co-summary">Calculating final totals...</div>
+      <div class="ed-box" id="co-summary">Calculating final totals...</div>
     </div>
   `;
 

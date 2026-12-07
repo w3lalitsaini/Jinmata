@@ -1,13 +1,13 @@
 import { api } from "../core/api.js";
 import { requireAuth, logoutUser } from "../core/auth.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml } from "../utils/sanitize.js";
 
 async function initAccount() {
-  await initNavbar(window.location.pathname);
-  initFooter();
+  await initEdNavbar(window.location.pathname);
+  initEdFooter();
 
   const user = await requireAuth();
   if (!user) return;

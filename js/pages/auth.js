@@ -1,13 +1,13 @@
 import { api } from "../core/api.js";
 import { setCurrentUser } from "../core/auth.js";
 import { mergeGuestCartOnLogin } from "../core/cart.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { showToast } from "../components/toast.js";
 
 async function initAuthPage() {
-  await initNavbar(window.location.pathname);
-  initFooter();
+  await initEdNavbar(window.location.pathname);
+  initEdFooter();
 
   const params = new URLSearchParams(window.location.search);
   const redirectTarget = params.get("redirect") || "/account";

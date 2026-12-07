@@ -3,28 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terms &amp; Conditions — Shayam Cafe</title>
+    <title>Terms &amp; Conditions — SHAYAM CAFE</title>
     <link rel="canonical" href="https://shayam-cafe.vercel.app/terms" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container" style="max-width:780px;">
-        <article class="card-panel form-stack">
-          <h1>Terms &amp; Conditions</h1>
-          <p style="color:var(--stone);">By placing an order or reserving a table through Shayam Cafe, you agree to provide accurate contact and delivery details.</p>
-          <h2>Menu Pricing &amp; Availability</h2>
-          <p>All menu prices are listed in Indian Rupees (INR) and are subject to applicable taxes and delivery charges calculated at checkout. Item availability may vary during service hours.</p>
-          <h2>Table Reservations</h2>
+    <main class="ed-page-band">
+      <div class="ed-container" style="max-width:780px;">
+        <article class="ed-box ed-form-stack">
+          <span class="ed-eyebrow">LEGAL</span>
+          <h1 style="font-size:2.2rem;">Terms &amp; Conditions</h1>
+          <p style="color:var(--text-muted);">By placing an order or reserving a table through Shayam Cafe, you agree to provide accurate contact and delivery details.</p>
+          <h2 style="font-size:1.25rem;">Menu Pricing &amp; Availability</h2>
+          <p>All menu prices are listed in Indian Rupees (INR) and are subject to applicable taxes and delivery charges calculated on the server at checkout.</p>
+          <h2 style="font-size:1.25rem;">Table Reservations</h2>
           <p>Reservations are held for 15 minutes past the booked time slot and are subject to seating capacity.</p>
         </article>
       </div>
     </main>
     <div id="site-footer"></div>
-    <script type="module">import { initNavbar } from "/js/components/navbar.js"; import { initFooter } from "/js/components/footer.js"; initNavbar("/terms"); initFooter();</script>
+    <script type="module">import { initEdNavbar } from "/js/components/ed-navbar.js"; import { initEdFooter } from "/js/components/ed-footer.js"; initEdNavbar("/terms"); initEdFooter();</script>
   </body>
 </html>

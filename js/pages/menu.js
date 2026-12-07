@@ -1,7 +1,7 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
-import { renderProductCard } from "../components/product-card.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
+import { renderEdProductCard } from "../components/ed-product-card.js";
 import { showToast } from "../components/toast.js";
 import {
   addToCart,
@@ -32,22 +32,17 @@ async function initMenuPage() {
 
   const statusPill = document.getElementById("open-status-pill");
   if (statusPill) {
-    const openNow = isCafeOpenNow();
-    statusPill.textContent = openNow ? "● Open Now" : "● Closed · Opens 8 AM";
+    statusPill.textContent = isCafeOpenNow() ? "● Open Now" : "● Closed · Opens 8 AM";
   }
 
-  await Promise.all([
-    initNavbar("/menu"),
-    loadInitialMenu()
-  ]);
-  initFooter();
+  await Promise.all([initEdNavbar("/menu"), loadInitialMenu()]);
+  initEdFooter();
 
   subscribeCart(onCartUpdated);
   await updateBottomCartBar();
 
   document.getElementById("menu-search")?.addEventListener("input", debounce(() => renderFilteredProducts(false), 180));
   document.getElementById("menu-sort")?.addEventListener("change", () => renderFilteredProducts(false));
-
   document.getElementById("veg-toggle-btn")?.addEventListener("click", (e) => {
     const btn = e.currentTarget;
     vegOnly = !vegOnly;
@@ -77,7 +72,7 @@ async function loadInitialMenu() {
     menuGrid.innerHTML = `
       <div class="error-state" style="grid-column:1/-1;">
         <p style="margin-bottom:0.75rem;">Unable to load menu: ${escapeHtml(err.message)}</p>
-        <button type="button" class="btn btn-primary btn-sm" id="retry-menu-btn">Retry</button>
+        <button type="button" class="ed-btn ed-btn-ink ed-btn-sm" id="retry-menu-btn">Retry</button>
       </div>
     `;
     document.getElementById("retry-menu-btn")?.addEventListener("click", loadInitialMenu);
@@ -93,13 +88,13 @@ function renderCategoryPills() {
   }
 
   nav.innerHTML = `
-    <button type="button" class="pill-btn ${activeCategory === "all" ? "active" : ""}" data-cat="all">
+    <button type="button" class="ed-cat-pill ${activeCategory === "all" ? "active" : ""}" data-cat="all">
       All (${allProducts.length})
     </button>
     ${allCategories
       .map(
         (c) => `
-      <button type="button" class="pill-btn ${activeCategory === c.slug ? "active" : ""}" data-cat="${escapeHtml(c.slug)}">
+      <button type="button" class="ed-cat-pill ${activeCategory === c.slug ? "active" : ""}" data-cat="${escapeHtml(c.slug)}">
         ${escapeHtml(c.name)} (${countByCat[c.slug] || 0})
       </button>
     `
@@ -108,20 +103,20 @@ function renderCategoryPills() {
   `;
 
   nav.onclick = (e) => {
-    const btn = e.target.closest(".pill-btn");
+    const btn = e.target.closest(".ed-cat-pill");
     if (!btn) return;
     activeCategory = btn.dataset.cat;
-    nav.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+    nav.querySelectorAll(".ed-cat-pill").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     renderFilteredProducts(false);
   };
 }
 
 async function renderFilteredProducts(shouldAnimate = false) {
-  const search = document.getElementById("menu-search").value.trim().toLowerCase();
-  const sort = document.getElementById("menu-sort").value;
+  const search = (document.getElementById("menu-search")?.value || "").trim().toLowerCase();
+  const sort = document.getElementById("menu-sort")?.value || "popular";
 
-  let list = allProducts.filter((p) => {
+  const list = allProducts.filter((p) => {
     if (activeCategory !== "all" && p.category?.slug !== activeCategory) return false;
     if (vegOnly && p.dietaryType !== "veg" && p.dietaryType !== "vegan") return false;
     if (search) {
@@ -137,7 +132,7 @@ async function renderFilteredProducts(shouldAnimate = false) {
 
   const catObj = allCategories.find((c) => c.slug === activeCategory);
   document.getElementById("active-category-heading").textContent =
-    activeCategory === "all" ? "Complete Menu" : catObj?.name || "Menu";
+    activeCategory === "all" ? "Complete Catalogue" : catObj?.name || "Menu";
   document.getElementById("menu-item-count").textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
 
   const grid = document.getElementById("menu-grid");
@@ -145,7 +140,7 @@ async function renderFilteredProducts(shouldAnimate = false) {
     grid.innerHTML = `
       <div class="empty-state" style="grid-column:1/-1;">
         <p style="margin-bottom:0.75rem;">No menu items matched your filters.</p>
-        <button type="button" class="btn btn-outline btn-sm" id="reset-menu-filters">Reset Filters</button>
+        <button type="button" class="ed-btn ed-btn-outline ed-btn-sm" id="reset-menu-filters">Reset Filters</button>
       </div>
     `;
     document.getElementById("reset-menu-filters")?.addEventListener("click", () => {
@@ -162,10 +157,10 @@ async function renderFilteredProducts(shouldAnimate = false) {
 
   const cartItems = await getCartItems();
   const cartMap = new Map(cartItems.map((i) => [i.product?._id, i]));
-  grid.innerHTML = list.map((p) => renderProductCard(p, cartMap.get(p._id) || null)).join("");
+  grid.innerHTML = list.map((p) => renderEdProductCard(p, cartMap.get(p._id) || null)).join("");
 
   if (shouldAnimate) {
-    Animations.animateCards("#menu-grid .product-card");
+    Animations.animateCards("#menu-grid .ed-card");
   }
 }
 
@@ -193,7 +188,7 @@ document.addEventListener("click", async (e) => {
     addBtn.disabled = true;
     try {
       await addToCart(product, 1, []);
-      showToast(`${product.name} added to cart`);
+      showToast(`${product.name} added to bag`);
     } catch (err) {
       showToast(err.message, "error");
     } finally {

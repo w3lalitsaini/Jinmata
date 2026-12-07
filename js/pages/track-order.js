@@ -1,11 +1,11 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { escapeHtml } from "../utils/sanitize.js";
 
 async function initTrackOrder() {
-  await initNavbar("/track-order");
-  initFooter();
+  await initEdNavbar("/track-order");
+  initEdFooter();
 
   const params = new URLSearchParams(window.location.search);
   const prefillOrder = params.get("order");
@@ -23,7 +23,7 @@ async function initTrackOrder() {
       });
       const o = res.data.order;
       resultBox.innerHTML = `
-        <div class="card-panel">
+        <div class="ed-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
             <h2 style="font-size:1.35rem;">Order ${escapeHtml(o.orderNumber)}</h2>
             <span class="status-pill ${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>

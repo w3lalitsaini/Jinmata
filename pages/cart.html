@@ -3,23 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shopping Cart — Shayam Cafe</title>
-    <meta name="description" content="Review your Shayam Cafe cart, apply coupons, and proceed to checkout." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <title>Your Cart — SHAYAM CAFE</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container">
-        <h1 class="section-title" style="margin-bottom:1.5rem;">Your Cart</h1>
-        <div id="cart-root"></div>
-      </div>
+    <main>
+      <section class="ed-page-header">
+        <div class="ed-container">
+          <span class="ed-eyebrow"><span class="ed-eyebrow-num">05 /</span> ORDER BAG</span>
+          <h1 class="ed-page-title">Your Cart</h1>
+        </div>
+      </section>
+      <section class="ed-page-band">
+        <div class="ed-container" id="cart-root"></div>
+      </section>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/cart-page.js"></script>

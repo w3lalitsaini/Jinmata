@@ -3,37 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>About Us — Shayam Cafe</title>
+    <title>Our Story — SHAYAM CAFE</title>
     <meta name="description" content="Discover the story, coffee sourcing, and culinary philosophy behind Shayam Cafe." />
     <link rel="canonical" href="https://shayam-cafe.vercel.app/about" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container grid-2">
-        <div>
-          <span class="section-eyebrow">Our Story</span>
-          <h1 class="section-title" id="about-title">Our Story &amp; Craft</h1>
-          <p id="about-story" style="color:var(--stone);margin-bottom:1rem;">
-            Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
-          </p>
-          <p id="about-philosophy" style="color:var(--stone);margin-bottom:1.5rem;">
-            Every cup is brewed to order and every plate is prepared fresh in our kitchen with locally sourced produce.
-          </p>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-            <a href="/menu" class="btn btn-primary">Explore Menu</a>
-            <a href="/contact" class="btn btn-outline">Contact Us</a>
+    <main>
+      <section class="ed-page-header">
+        <div class="ed-container">
+          <span class="ed-eyebrow"><span class="ed-eyebrow-num">01 /</span> BRAND STORY</span>
+          <h1 class="ed-page-title" id="about-title">Crafted in Jaipur</h1>
+        </div>
+      </section>
+
+      <section class="ed-page-band">
+        <div class="ed-container ed-split-panel" style="align-items:center;">
+          <div style="border:1px solid var(--ink);">
+            <img src="/images/2.jpg" alt="Shayam Cafe interior seating" width="640" height="480" loading="eager" style="width:100%;aspect-ratio:4/3;object-fit:cover;" />
+          </div>
+          <div class="ed-box">
+            <h2 style="font-size:1.75rem;margin-bottom:1rem;">Slow Mornings &amp; Honest Ingredients</h2>
+            <p id="about-story" style="color:var(--text-muted);margin-bottom:1rem;">
+              Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
+            </p>
+            <p id="about-philosophy" style="color:var(--text-muted);margin-bottom:1.5rem;">
+              Every cup is brewed to order and every plate is prepared fresh in our kitchen with locally sourced produce.
+            </p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <a href="/menu" class="ed-btn ed-btn-accent">Explore Menu →</a>
+              <a href="/reservation" class="ed-btn ed-btn-outline">Book a Table</a>
+            </div>
           </div>
         </div>
-        <img src="/images/2.jpg" alt="Shayam Cafe interior" width="600" height="400" loading="eager" style="width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius-md);" />
-      </div>
+      </section>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/about.js"></script>

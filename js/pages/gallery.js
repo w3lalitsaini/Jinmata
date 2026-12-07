@@ -1,12 +1,12 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { openModal, closeModal } from "../components/modal.js";
 import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
 
 async function initGallery() {
-  await initNavbar("/gallery");
-  initFooter();
+  await initEdNavbar("/gallery");
+  initEdFooter();
 
   const grid = document.getElementById("gallery-grid");
 
@@ -21,9 +21,9 @@ async function initGallery() {
       grid.innerHTML = items
         .map(
           (g) => `
-        <div class="gallery-item js-lightbox" data-url="${escapeHtml(resolveImageUrl(g.imageUrl, 1000))}" data-title="${escapeHtml(g.title)}" data-caption="${escapeHtml(g.caption || "")}">
+        <div class="ed-gallery-card js-lightbox" data-url="${escapeHtml(resolveImageUrl(g.imageUrl, 1000))}" data-title="${escapeHtml(g.title)}" data-caption="${escapeHtml(g.caption || "")}">
           <img src="${escapeHtml(resolveImageUrl(g.imageUrl, 600))}" alt="${escapeHtml(g.title)}" width="400" height="300" loading="lazy" />
-          <div class="gallery-caption"><strong>${escapeHtml(g.title)}</strong></div>
+          <div class="ed-gallery-cap">${escapeHtml(g.title)}</div>
         </div>
       `
         )

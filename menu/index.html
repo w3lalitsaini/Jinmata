@@ -3,97 +3,95 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Digital Menu — Shayam Cafe</title>
+    <title>Digital Menu — SHAYAM CAFE</title>
     <meta
       name="description"
-      content="Explore the complete Shayam Cafe digital menu: specialty coffee, cold-pressed juices, fast food, and snacks. Order directly from your table."
+      content="Explore the complete Shayam Cafe digital menu: specialty coffee, cold-pressed juices, fast food, and snacks."
     />
     <link rel="canonical" href="https://shayam-cafe.vercel.app/menu" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/menu/menu.css" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/menu.css" />
   </head>
   <body>
     <div id="site-header"></div>
 
     <main>
-      <section class="menu-header-band">
-        <div class="container">
-          <div class="menu-brand-row">
-            <div>
-              <h1 class="menu-page-title">Digital Menu</h1>
-              <p class="menu-page-sub">Freshly brewed coffee, cold-pressed juices &amp; scratch kitchen</p>
-            </div>
-            <div class="menu-meta-badges">
-              <span id="open-status-pill" class="menu-status-pill">Checking hours...</span>
-              <span id="table-qr-banner" class="table-banner hidden"></span>
-            </div>
+      <section class="ed-menu-masthead">
+        <div class="ed-container ed-menu-mast-row">
+          <div>
+            <h1 class="ed-menu-title">Digital Menu</h1>
+            <p class="ed-menu-sub">Single-origin coffee, cold-pressed juices &amp; scratch kitchen</p>
+          </div>
+          <div class="ed-menu-badges">
+            <span id="open-status-pill" class="ed-open-badge">Checking hours...</span>
+            <span id="table-qr-banner" class="ed-table-badge hidden"></span>
           </div>
         </div>
       </section>
 
-      <section class="menu-sticky-bar" aria-label="Menu Search and Filters">
-        <div class="container menu-controls-stack">
-          <div class="menu-search-row">
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <section class="ed-menu-sticky" aria-label="Menu Search and Filters">
+        <div class="ed-container ed-menu-controls">
+          <div class="ed-search-row">
+            <div class="ed-search-wrap">
+              <svg class="ed-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
               <label for="menu-search" class="sr-only">Search menu items</label>
-              <input id="menu-search" type="search" class="input search-input" placeholder="Search coffee, burgers, juices..." />
+              <input id="menu-search" type="search" class="ed-search-input" placeholder="Search coffee, burgers, juices..." />
             </div>
 
-            <button type="button" id="veg-toggle-btn" class="veg-toggle-btn" aria-pressed="false">
-              <span class="veg-square" aria-hidden="true"></span>
+            <button type="button" id="veg-toggle-btn" class="ed-veg-btn" aria-pressed="false">
+              <span class="ed-veg-sq" aria-hidden="true"></span>
               Veg Only
             </button>
 
             <label for="menu-sort" class="sr-only">Sort menu</label>
-            <select id="menu-sort" class="select sort-select">
+            <select id="menu-sort" class="ed-sort-select">
               <option value="popular">Popular</option>
               <option value="price_asc">Price: Low → High</option>
               <option value="price_desc">Price: High → Low</option>
             </select>
           </div>
 
-          <nav id="category-nav" class="category-scroll" aria-label="Menu Categories">
-            <button type="button" class="pill-btn active" data-cat="all">All Items</button>
+          <nav id="category-nav" class="ed-cat-rail" aria-label="Menu Categories">
+            <button type="button" class="ed-cat-pill active" data-cat="all">All</button>
           </nav>
         </div>
       </section>
 
-      <section class="menu-section-block">
-        <div class="container">
-          <div class="menu-section-header">
-            <h2 id="active-category-heading" class="menu-section-title">Complete Menu</h2>
-            <span id="menu-item-count" class="menu-count"></span>
+      <section class="ed-menu-body">
+        <div class="ed-container">
+          <div class="ed-menu-bar-head">
+            <h2 id="active-category-heading" style="font-size:1.45rem;">Complete Catalogue</h2>
+            <span id="menu-item-count" style="font-size:0.84rem;color:var(--text-muted);"></span>
           </div>
 
-          <div id="menu-grid" class="menu-list-grid">
-            <div class="skeleton menu-skeleton"></div>
-            <div class="skeleton menu-skeleton"></div>
-            <div class="skeleton menu-skeleton"></div>
-            <div class="skeleton menu-skeleton"></div>
+          <div id="menu-grid" class="ed-menu-grid">
+            <div class="skeleton ed-menu-skel"></div>
+            <div class="skeleton ed-menu-skel"></div>
+            <div class="skeleton ed-menu-skel"></div>
+            <div class="skeleton ed-menu-skel"></div>
           </div>
         </div>
       </section>
     </main>
 
-    <div id="mobile-bottom-cart" class="mobile-bottom-cart hidden" role="region" aria-label="Cart Summary">
+    <div id="mobile-bottom-cart" class="ed-bottom-cart hidden" role="region" aria-label="Cart Summary">
       <div>
-        <div class="sticky-cart-count" id="sticky-cart-count">0 items</div>
-        <div class="sticky-cart-total" id="sticky-cart-total">₹0</div>
+        <div style="font-size:0.76rem;color:var(--accent-secondary);text-transform:uppercase;letter-spacing:0.06em;" id="sticky-cart-count">0 items</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;" id="sticky-cart-total">₹0</div>
       </div>
-      <a href="/cart" class="btn btn-accent btn-sm">View Cart →</a>
+      <a href="/cart" class="ed-btn ed-btn-accent ed-btn-sm">View Cart →</a>
     </div>
 
     <div id="site-footer"></div>

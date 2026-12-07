@@ -1,18 +1,17 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
-import { renderProductCard } from "../components/product-card.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
+import { renderEdProductCard } from "../components/ed-product-card.js";
 import { addToCart } from "../core/cart.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
 
 async function initProductPage() {
-  await initNavbar("/menu");
-  initFooter();
+  await initEdNavbar("/menu");
+  initEdFooter();
 
   const root = document.getElementById("product-detail-root");
   const slug = window.location.pathname.split("/menu/")[1] || new URLSearchParams(window.location.search).get("slug");
-
   if (!slug) {
     window.location.href = "/menu";
     return;
@@ -21,37 +20,38 @@ async function initProductPage() {
   try {
     const res = await api.get(`/products/${encodeURIComponent(slug)}`);
     const { product, related } = res.data;
-
-    document.title = `${product.name} — Shayam Cafe`;
+    document.title = `${product.name} — SHAYAM CAFE`;
 
     root.innerHTML = `
-      <nav style="font-size:0.86rem;color:var(--stone);margin-bottom:1.25rem;" aria-label="Breadcrumb">
-        <a href="/menu">← Back to Digital Menu</a>
-      </nav>
-      <div class="grid-2 card-panel" style="gap:2rem;">
-        <img
-          src="${escapeHtml(resolveImageUrl(product.image, 900))}"
-          alt="${escapeHtml(product.name)}"
-          width="600"
-          height="450"
-          loading="eager"
-          style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-md);"
-          onerror="this.src='/images/cafe.jpg'"
-        />
-        <div>
-          <span class="badge badge-special">${escapeHtml(product.category?.name || "Cafe")}</span>
-          <h1 style="font-size:2rem;color:var(--espresso);margin:0.5rem 0;">${escapeHtml(product.name)}</h1>
-          <p style="font-size:1.35rem;font-weight:700;color:var(--terracotta);margin-bottom:0.85rem;">₹${Number(product.price)}</p>
-          <p style="color:var(--stone);margin-bottom:1.25rem;">${escapeHtml(product.description)}</p>
+      <div style="margin-bottom:1.25rem;">
+        <a href="/menu" class="ed-eyebrow" style="color:var(--ink);">← BACK TO DIGITAL MENU</a>
+      </div>
+      <div class="ed-split-panel">
+        <div style="border:1px solid var(--ink);background:var(--bg-secondary);">
+          <img
+            src="${escapeHtml(resolveImageUrl(product.image, 900))}"
+            alt="${escapeHtml(product.name)}"
+            width="600"
+            height="450"
+            loading="eager"
+            style="width:100%;aspect-ratio:4/3;object-fit:cover;"
+            onerror="this.src='/images/cafe.jpg'"
+          />
+        </div>
+        <div style="background:var(--white);border:1px solid var(--ink);padding:2rem;">
+          <span class="ed-tag">${escapeHtml(product.category?.name || "Cafe")}</span>
+          <h1 style="font-size:clamp(1.85rem,3.5vw,2.65rem);margin:0.75rem 0 0.5rem;">${escapeHtml(product.name)}</h1>
+          <p class="ed-price" style="font-size:1.5rem;color:var(--accent-primary);margin-bottom:1rem;">₹${Number(product.price)}</p>
+          <p style="color:var(--text-muted);margin-bottom:1.5rem;">${escapeHtml(product.description)}</p>
           ${
             product.customizations?.length
               ? `
-                <div style="margin-bottom:1.25rem;">
-                  <strong style="display:block;margin-bottom:0.5rem;font-size:0.9rem;">Customizations</strong>
+                <div style="margin-bottom:1.5rem;padding-top:1rem;border-top:1px solid var(--border-ink);">
+                  <strong style="display:block;margin-bottom:0.6rem;font-size:0.84rem;text-transform:uppercase;letter-spacing:0.06em;">Customizations</strong>
                   ${product.customizations
                     .map(
                       (c) => `
-                    <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;cursor:pointer;">
+                    <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.45rem;cursor:pointer;">
                       <input type="checkbox" class="js-cust" data-name="${escapeHtml(c.name)}" data-price="${Number(c.additionalPrice)}" />
                       <span>${escapeHtml(c.name)} (+₹${Number(c.additionalPrice)})</span>
                     </label>
@@ -63,11 +63,11 @@ async function initProductPage() {
               : ""
           }
           <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
-            <label for="prod-qty" style="font-weight:600;">Quantity</label>
+            <label for="prod-qty" style="font-weight:600;font-size:0.88rem;">Quantity</label>
             <input id="prod-qty" type="number" min="1" max="20" value="1" class="input" style="width:90px;" />
           </div>
-          <button type="button" id="add-detail-btn" class="btn btn-primary btn-full" ${!product.isAvailable ? "disabled" : ""}>
-            ${product.isAvailable ? "Add to Cart" : "Currently Sold Out"}
+          <button type="button" id="add-detail-btn" class="ed-btn ed-btn-accent ed-btn-full" ${!product.isAvailable ? "disabled" : ""}>
+            ${product.isAvailable ? "Add to Order" : "Currently Sold Out"}
           </button>
         </div>
       </div>
@@ -75,9 +75,11 @@ async function initProductPage() {
       ${
         related?.length
           ? `
-            <section style="margin-top:3rem;">
-              <h2 style="font-size:1.6rem;margin-bottom:1.25rem;">You May Also Like</h2>
-              <div class="grid-4">${related.map((r) => renderProductCard(r)).join("")}</div>
+            <section style="margin-top:3.5rem;">
+              <h2 style="font-size:1.65rem;margin-bottom:1.25rem;">Pairs Well With</h2>
+              <div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+                ${related.map((r) => renderEdProductCard(r)).join("")}
+              </div>
             </section>
           `
           : ""
@@ -92,19 +94,13 @@ async function initProductPage() {
       }));
       try {
         await addToCart(product, qty, customizations);
-        showToast(`${product.name} added to cart`);
+        showToast(`${product.name} added to bag`);
       } catch (err) {
         showToast(err.message, "error");
       }
     };
   } catch (err) {
-    root.innerHTML = `
-      <div class="error-state">
-        <h2>Product not found</h2>
-        <p style="margin:0.75rem 0 1.25rem;">${escapeHtml(err.message)}</p>
-        <a href="/menu" class="btn btn-primary">Return to Menu</a>
-      </div>
-    `;
+    root.innerHTML = `<div class="error-state"><h2>Product not found</h2><p style="margin:0.75rem 0 1.25rem;">${escapeHtml(err.message)}</p><a href="/menu" class="ed-btn ed-btn-ink">Back to Menu</a></div>`;
   }
 }
 

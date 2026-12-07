@@ -3,36 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gallery — Shayam Cafe</title>
+    <title>Gallery — SHAYAM CAFE</title>
     <meta name="description" content="Browse photos of Shayam Cafe ambiance, specialty coffee, and freshly prepared dishes." />
     <link rel="canonical" href="https://shayam-cafe.vercel.app/gallery" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">Visual Journal</span>
-          <h1 class="section-title">Cafe Moments</h1>
+    <main>
+      <section class="ed-page-header ed-page-header-dark">
+        <div class="ed-container" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <span class="ed-eyebrow" style="color:var(--accent-secondary);"><span class="ed-eyebrow-num">02 /</span> VISUAL JOURNAL</span>
+            <h1 class="ed-page-title">Cafe Moments</h1>
+          </div>
+          <div id="gallery-filters" style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="pill-btn active" data-cat="All">All</button>
+            <button type="button" class="pill-btn" data-cat="Ambiance">Ambiance</button>
+            <button type="button" class="pill-btn" data-cat="Coffee">Coffee</button>
+            <button type="button" class="pill-btn" data-cat="Food">Food</button>
+            <button type="button" class="pill-btn" data-cat="Events">Events</button>
+          </div>
         </div>
-        <div id="gallery-filters" style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem;">
-          <button type="button" class="pill-btn active" data-cat="All">All</button>
-          <button type="button" class="pill-btn" data-cat="Ambiance">Ambiance</button>
-          <button type="button" class="pill-btn" data-cat="Coffee">Coffee</button>
-          <button type="button" class="pill-btn" data-cat="Food">Food</button>
-          <button type="button" class="pill-btn" data-cat="Events">Events</button>
+      </section>
+      <section class="ed-page-band">
+        <div class="ed-container">
+          <div id="gallery-grid" class="ed-gallery-grid">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
         </div>
-        <div id="gallery-grid" class="grid-3">
-          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-        </div>
-      </div>
+      </section>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/gallery.js"></script>

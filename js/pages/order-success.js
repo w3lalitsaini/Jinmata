@@ -1,10 +1,10 @@
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import { escapeHtml } from "../utils/sanitize.js";
 
 async function initOrderSuccess() {
-  await initNavbar("/order-success");
-  initFooter();
+  await initEdNavbar("/order-success");
+  initEdFooter();
 
   const params = new URLSearchParams(window.location.search);
   const orderNumber = params.get("order") || "";

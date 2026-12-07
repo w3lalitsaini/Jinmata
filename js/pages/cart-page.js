@@ -1,6 +1,6 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
 import {
   getCartItems,
   updateCartQuantity,
@@ -13,8 +13,8 @@ import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
 let couponCode = sessionStorage.getItem("sc_coupon") || "";
 
 async function initCartPage() {
-  await initNavbar("/cart");
-  initFooter();
+  await initEdNavbar("/cart");
+  initEdFooter();
   subscribeCart(renderCartPage);
   await renderCartPage();
 }
@@ -35,8 +35,8 @@ async function renderCartPage() {
   }
 
   root.innerHTML = `
-    <div class="grid-2" style="align-items:start;">
-      <div class="card-panel">
+    <div class="ed-split-panel">
+      <div class="ed-box">
         ${items
           .map((i) => {
             const prod = i.product || {};
@@ -59,7 +59,7 @@ async function renderCartPage() {
           })
           .join("")}
       </div>
-      <div class="card-panel" id="cart-summary-box">Calculating totals...</div>
+      <div class="ed-box" id="cart-summary-box">Calculating totals...</div>
     </div>
   `;
 
@@ -103,7 +103,7 @@ async function refreshSummary(items) {
           <span>Grand Total</span><span>₹${p.grandTotal}</span>
         </div>
       </div>
-      <a href="/checkout" class="btn btn-accent btn-full" style="margin-top:1.25rem;">Proceed to Checkout →</a>
+      <a href="/checkout" class="ed-btn ed-btn-accent ed-btn-full" style="margin-top:1.25rem;">Proceed to Checkout →</a>
     `;
 
     document.getElementById("apply-coupon-btn").onclick = async () => {

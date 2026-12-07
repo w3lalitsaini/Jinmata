@@ -3,28 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy Policy — Shayam Cafe</title>
+    <title>Privacy Policy — SHAYAM CAFE</title>
     <link rel="canonical" href="https://shayam-cafe.vercel.app/privacy-policy" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container" style="max-width:780px;">
-        <article class="card-panel form-stack">
-          <h1>Privacy Policy</h1>
-          <p style="color:var(--stone);">Shayam Cafe respects your privacy and collects only the information necessary to process food orders, table reservations, and customer support inquiries.</p>
-          <h2>Information We Collect</h2>
+    <main class="ed-page-band">
+      <div class="ed-container" style="max-width:780px;">
+        <article class="ed-box ed-form-stack">
+          <span class="ed-eyebrow">LEGAL</span>
+          <h1 style="font-size:2.2rem;">Privacy Policy</h1>
+          <p style="color:var(--text-muted);">Shayam Cafe respects your privacy and collects only the information necessary to process food orders, table reservations, and customer inquiries.</p>
+          <h2 style="font-size:1.25rem;">Information We Collect</h2>
           <p>Name, email address, phone number, and delivery address provided during checkout, reservations, or account registration. Payment card details are processed directly by Razorpay and are never stored on our servers.</p>
-          <h2>Cookies &amp; Security</h2>
+          <h2 style="font-size:1.25rem;">Cookies &amp; Security</h2>
           <p>We use secure HTTP-only cookies for authenticated sessions and encrypt passwords using industry-standard hashing.</p>
         </article>
       </div>
     </main>
     <div id="site-footer"></div>
-    <script type="module">import { initNavbar } from "/js/components/navbar.js"; import { initFooter } from "/js/components/footer.js"; initNavbar("/privacy-policy"); initFooter();</script>
+    <script type="module">import { initEdNavbar } from "/js/components/ed-navbar.js"; import { initEdFooter } from "/js/components/ed-footer.js"; initEdNavbar("/privacy-policy"); initEdFooter();</script>
   </body>
 </html>

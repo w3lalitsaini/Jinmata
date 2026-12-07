@@ -3,33 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Track Order — Shayam Cafe</title>
-    <meta name="description" content="Track your Shayam Cafe order status in real time using your order number." />
-    <link rel="canonical" href="https://shayam-cafe.vercel.app/track-order" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <title>Track Order — SHAYAM CAFE</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/pages.css" />
   </head>
   <body>
     <div id="site-header"></div>
-    <main class="section">
-      <div class="container" style="max-width:620px;">
-        <div class="section-header">
-          <span class="section-eyebrow">Live Status</span>
-          <h1 class="section-title">Track Your Order</h1>
-          <p class="section-desc">Enter your order number and the email or phone number used at checkout.</p>
+    <main>
+      <section class="ed-page-header">
+        <div class="ed-container">
+          <span class="ed-eyebrow"><span class="ed-eyebrow-num">07 /</span> LIVE TRACKING</span>
+          <h1 class="ed-page-title">Track Your Order</h1>
         </div>
-        <form id="track-form" class="card-panel form-stack" style="margin-bottom:1.5rem;">
-          <div class="form-group"><label for="t-num">Order Number</label><input id="t-num" type="text" name="orderNumber" required placeholder="e.g. SC-261207-A1B2" class="input" /></div>
-          <div class="form-group"><label for="t-contact">Email or Phone Number</label><input id="t-contact" type="text" name="contact" required placeholder="you@example.com or +91..." class="input" /></div>
-          <button type="submit" class="btn btn-primary">Track Order</button>
-        </form>
-        <div id="track-result"></div>
-      </div>
+      </section>
+      <section class="ed-page-band">
+        <div class="ed-container" style="max-width:620px;">
+          <form id="track-form" class="ed-box ed-form-stack" style="margin-bottom:1.5rem;">
+            <div class="ed-form-group"><label for="t-num">Order Number</label><input id="t-num" type="text" name="orderNumber" required placeholder="e.g. SC-261207-A1B2" class="input" /></div>
+            <div class="ed-form-group"><label for="t-contact">Email or Phone Number</label><input id="t-contact" type="text" name="contact" required placeholder="you@example.com or +91..." class="input" /></div>
+            <button type="submit" class="ed-btn ed-btn-ink">Track Order →</button>
+          </form>
+          <div id="track-result"></div>
+        </div>
+      </section>
     </main>
     <div id="site-footer"></div>
     <script type="module" src="/js/pages/track-order.js"></script>
