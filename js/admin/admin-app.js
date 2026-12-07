@@ -306,7 +306,7 @@ async function loadOverview(el) {
             <a href="/admin/orders" class="btn btn-outline btn-sm">All Orders →</a>
           </div>
           <table><thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
-          <tbody>${(activity.recentOrders || []).map((o) => `<tr><td><strong>${escapeHtml(o.orderNumber)}</strong></td><td>${escapeHtml(o.customerDetails?.name || "-")}</td><td>₹${o.totalAmount}</td><td>${escapeHtml(o.orderStatus)}</td></tr>`).join("") || "<tr><td colspan='4'>No orders yet.</td></tr>"}</tbody></table>
+          <tbody>${(activity.recentOrders || []).map((o) => `<tr><td><strong>${escapeHtml(o.orderNumber)}</strong></td><td>${escapeHtml(o.customerDetails?.name || "-")}</td><td>₹${o.pricing?.grandTotal ?? 0}</td><td>${escapeHtml(o.status || "-")}</td></tr>`).join("") || "<tr><td colspan='4'>No orders yet.</td></tr>"}</tbody></table>
         </div>
         <div class="panel table-wrap">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
