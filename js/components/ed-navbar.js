@@ -25,6 +25,7 @@ export async function initEdNavbar(activePath = window.location.pathname) {
   ];
 
   mount.innerHTML = `
+    <div id="ed-top-loader" class="ed-top-loader hidden" aria-hidden="true"></div>
     <div id="announcement-bar" class="ed-ticker">
       Freshly brewed single-origin coffee &amp; scratch kitchen plates daily · Jaipur
     </div>
@@ -107,6 +108,11 @@ export async function initEdNavbar(activePath = window.location.pathname) {
 
   window.addEventListener("scroll", () => {
     document.getElementById("navbar")?.classList.toggle("scrolled", window.scrollY > 12);
+  });
+
+  window.addEventListener("sc:api-loading", (e) => {
+    const bar = document.getElementById("ed-top-loader");
+    if (bar) bar.classList.toggle("hidden", e.detail.count === 0);
   });
 
   async function renderDrawer() {

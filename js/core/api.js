@@ -1,8 +1,17 @@
 import { CONFIG } from "./config.js";
 
 const inFlightGetRequests = new Map();
+let activeRequestCount = 0;
+
+function updateLoadingIndicator(delta) {
+  activeRequestCount = Math.max(0, activeRequestCount + delta);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("sc:api-loading", { detail: { count: activeRequestCount } }));
+  }
+}
 
 async function executeFetch(path, options = {}, retries = 0) {
+  updateLoadingIndicator(1);
   const isFormData = options.body instanceof FormData;
   const headers = isFormData
     ? { ...(options.headers || {}) }
@@ -40,6 +49,8 @@ async function executeFetch(path, options = {}, retries = 0) {
       return executeFetch(path, options, retries - 1);
     }
     throw err;
+  } finally {
+    updateLoadingIndicator(-1);
   }
 }
 

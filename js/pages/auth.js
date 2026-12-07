@@ -140,6 +140,10 @@ async function initAuthPage() {
   if (loginForm) {
     loginForm.onsubmit = async (e) => {
       e.preventDefault();
+      const btn = loginForm.querySelector('button[type="submit"]');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
       try {
         const res = await api.post("/auth/login", {
           email: loginForm.email.value,
@@ -157,6 +161,9 @@ async function initAuthPage() {
           return;
         }
         showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     };
   }
@@ -202,6 +209,10 @@ async function initAuthPage() {
   if (forgotForm) {
     forgotForm.onsubmit = async (e) => {
       e.preventDefault();
+      const btn = forgotForm.querySelector('button[type="submit"]');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Sending Reset OTP...";
       try {
         const email = forgotForm.email.value.trim();
         const res = await api.post("/auth/forgot-password", { email });
@@ -210,6 +221,9 @@ async function initAuthPage() {
         window.location.href = `/verify-reset-otp?email=${encodeURIComponent(email)}`;
       } catch (err) {
         showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     };
   }
@@ -227,6 +241,10 @@ async function initAuthPage() {
         window.location.href = "/forgot-password";
         return;
       }
+      const btn = resetForm.querySelector('button[type="submit"]');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Updating Password...";
       try {
         await api.post("/auth/reset-password", {
           resetSessionToken,
@@ -238,6 +256,9 @@ async function initAuthPage() {
         window.location.href = "/login";
       } catch (err) {
         showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
       }
     };
   }

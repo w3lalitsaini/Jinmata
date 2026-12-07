@@ -64,12 +64,19 @@ export async function initEdFooter() {
 
   document.getElementById("footer-newsletter-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "...";
     try {
       const res = await api.post("/newsletter", { email: e.target.email.value });
       showToast(res.message);
       e.target.reset();
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
     }
   });
 

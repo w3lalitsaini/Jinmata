@@ -24,6 +24,10 @@ async function initContact() {
   document.getElementById("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
+    const btn = f.querySelector('button[type="submit"]');
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Sending Message...";
     try {
       await api.post("/contact", {
         name: f.name.value,
@@ -36,6 +40,9 @@ async function initContact() {
       f.reset();
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
     }
   });
 }

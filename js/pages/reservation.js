@@ -58,6 +58,10 @@ async function initReservation() {
       showToast("Please select a time slot", "error");
       return;
     }
+    const btn = f.querySelector('button[type="submit"]');
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Confirming Reservation...";
     try {
       const res = await api.post("/reservations", {
         customerName: f.customerName.value,
@@ -74,6 +78,9 @@ async function initReservation() {
       await loadSlots();
     } catch (err) {
       showToast(err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
     }
   });
 
