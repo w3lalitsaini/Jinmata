@@ -434,84 +434,218 @@ async function loadOverview(el) {
 }
 
 async function loadOrders(el) {
-  const res = await api.get("/admin/orders?limit=50");
-  const orders = res.data.orders || [];
-  const statuses = ["Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered", "Cancelled"];
+  let statusFilter = "All";
+  let searchFilter = "";
 
-  el.innerHTML = `
-    <div class="panel table-wrap">
-      <table>
-        <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>
-          ${orders
+  const STAGE_FLOW_DELIVERY = ["Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered"];
+  const STAGE_FLOW_LOCAL = ["Pending", "Confirmed", "Preparing", "Ready", "Delivered"];
+  const NEXT_BTN_LABEL = {
+    Pending: "1. Confirm Order →",
+    Confirmed: "2. Start Preparing →",
+    Preparing: "3. Mark Ready →",
+    Ready: "4. Dispatch / Complete →",
+    "Out for delivery": "5. Confirm Delivered →"
+  };
+
+  async function renderOrders() {
+    const res = await api.get(
+      `/admin/orders?limit=50&status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(searchFilter)}`
+    );
+    const orders = res.data.orders || [];
+    const allTabs = ["All", "Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered", "Cancelled"];
+
+    el.innerHTML = `
+      <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          ${allTabs
             .map(
-              (o) => `
-            <tr>
-              <td><strong>${escapeHtml(o.orderNumber)}</strong><br><small>${new Date(o.createdAt).toLocaleString()}</small></td>
-              <td>${escapeHtml(o.customerDetails.name)}<br><small>${escapeHtml(o.customerDetails.phone)}</small></td>
-              <td>${o.items.map((i) => `${escapeHtml(i.name)}×${i.quantity}`).join(", ")}</td>
-              <td>₹${o.pricing.grandTotal}</td>
-              <td>${escapeHtml(o.paymentMethod.toUpperCase())} (${escapeHtml(o.paymentStatus)})</td>
-              <td><select class="select js-status" data-id="${o._id}">${statuses.map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
-              <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm js-inv" data-id="${o._id}">Print</button>
-                ${
-                  o.paymentMethod === "cod" && o.paymentStatus === "pending" && o.status !== "Cancelled"
-                    ? `<button type="button" class="btn btn-accent btn-sm js-cod" data-id="${o._id}">Collect COD</button>`
-                    : ""
-                }
-              </td>
-            </tr>
-          `
+              (t) =>
+                `<button type="button" class="btn btn-sm ${statusFilter === t ? "btn-primary" : "btn-outline"} js-ord-tab" style="${statusFilter !== t ? "color:var(--espresso);border-color:var(--border);" : ""}" data-status="${t}">${t}</button>`
             )
             .join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input type="search" id="ord-search" value="${escapeHtml(searchFilter)}" placeholder="Search Order #, Customer name or email..." class="input" style="max-width:320px;" />
+          <button type="button" id="ord-search-btn" class="btn btn-accent btn-sm">Search</button>
+        </div>
+      </div>
 
-  el.querySelectorAll(".js-status").forEach((sel) => {
-    sel.onchange = async () => {
-      try {
-        await api.patch(`/admin/orders/${sel.dataset.id}/status`, { status: sel.value });
-        showToast(`Status updated to ${sel.value}`);
-      } catch (err) {
-        showToast(err.message, "error");
-        loadOrders(el);
+      ${
+        orders.length
+          ? orders
+              .map((o) => {
+                const flow = o.orderType === "delivery" ? STAGE_FLOW_DELIVERY : STAGE_FLOW_LOCAL;
+                const currentIdx = flow.indexOf(o.status);
+                const nextStage = o.status !== "Cancelled" && currentIdx >= 0 && currentIdx < flow.length - 1 ? flow[currentIdx + 1] : null;
+                const isPaid = o.paymentStatus === "paid";
+
+                return `
+                  <article class="order-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem;">
+                      <div>
+                        <strong style="font-size:1.08rem;">${escapeHtml(o.orderNumber)}</strong>
+                        <span class="badge" style="margin-left:0.4rem;">${escapeHtml((o.orderType || "delivery").toUpperCase())}${o.tableCode ? ` · Table ${escapeHtml(o.tableCode)}` : ""}</span>
+                        <span class="pay-badge ${isPaid ? "paid" : "pending"}" style="margin-left:0.4rem;">
+                          ${isPaid ? "PAID" : `${escapeHtml((o.paymentMethod || "cod").toUpperCase())} · UNPAID`}
+                        </span>
+                        <div style="font-size:0.82rem;color:var(--stone);margin-top:0.2rem;">
+                          ${new Date(o.createdAt).toLocaleString()} · <strong>${escapeHtml(o.customerDetails?.name || "-")}</strong> (${escapeHtml(o.customerDetails?.phone || "-")})
+                        </div>
+                        ${o.customerDetails?.address ? `<div style="font-size:0.82rem;color:var(--stone);">Address: ${escapeHtml(o.customerDetails.address)}</div>` : ""}
+                        ${o.orderNotes ? `<div style="font-size:0.82rem;color:var(--terracotta);">Note: ${escapeHtml(o.orderNotes)}</div>` : ""}
+                      </div>
+                      <div style="text-align:right;">
+                        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;">₹${o.pricing?.grandTotal ?? 0}</div>
+                        <small style="color:var(--stone);">Items: ${o.items.map((i) => `${escapeHtml(i.name)}×${i.quantity}`).join(", ")}</small>
+                      </div>
+                    </div>
+
+                    <div class="order-stepper" aria-label="Order Stage Progress">
+                      ${
+                        o.status === "Cancelled"
+                          ? `<span class="order-step cancelled">Cancelled</span>`
+                          : flow
+                              .map((stage, idx) => {
+                                const cls = idx < currentIdx ? "done" : idx === currentIdx ? "active" : "";
+                                const prefix = idx < currentIdx ? "✓ " : `${idx + 1}. `;
+                                return `<span class="order-step ${cls}">${prefix}${stage}</span>`;
+                              })
+                              .join(`<span style="color:var(--stone);font-size:0.8rem;">→</span>`)
+                      }
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;padding-top:0.65rem;border-top:1px solid var(--border);">
+                      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                        ${
+                          nextStage
+                            ? `<button type="button" class="btn btn-accent btn-sm js-next-stage" data-id="${o._id}" data-next="${nextStage}" data-num="${escapeHtml(o.orderNumber)}">
+                                ${o.status === "Ready" ? (o.orderType === "delivery" ? "4. Dispatch Out for Delivery →" : "4. Mark Delivered →") : NEXT_BTN_LABEL[o.status] || `Move to ${nextStage} →`}
+                              </button>`
+                            : ""
+                        }
+                        ${
+                          !isPaid && o.status !== "Cancelled"
+                            ? `<button type="button" class="btn btn-primary btn-sm js-cod" data-id="${o._id}" data-num="${escapeHtml(o.orderNumber)}">
+                                Mark Paid (₹${o.pricing?.grandTotal ?? 0})
+                              </button>`
+                            : ""
+                        }
+                        ${
+                          o.status !== "Delivered" && o.status !== "Cancelled"
+                            ? `<button type="button" class="btn btn-danger btn-sm js-cancel-ord" data-id="${o._id}" data-num="${escapeHtml(o.orderNumber)}">Cancel</button>`
+                            : ""
+                        }
+                      </div>
+
+                      <div style="display:flex;gap:0.45rem;align-items:center;">
+                        <select class="select js-status" data-id="${o._id}" style="width:auto;padding:0.35rem 0.6rem;font-size:0.8rem;" aria-label="Change stage manually">
+                          ${["Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered", "Cancelled"]
+                            .map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`)
+                            .join("")}
+                        </select>
+                        <button type="button" class="btn btn-primary btn-sm js-inv" data-id="${o._id}">Print Invoice</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")
+          : `<div class="panel">No orders found for this filter.</div>`
       }
-    };
-  });
+    `;
 
-  el.querySelectorAll(".js-cod").forEach((btn) => {
-    btn.onclick = async () => {
-      try {
-        await api.patch(`/admin/orders/${btn.dataset.id}/collect-payment`, {});
-        showToast("COD payment collected & invoice updated");
-        loadOrders(el);
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    };
-  });
+    el.querySelectorAll(".js-ord-tab").forEach((b) => {
+      b.onclick = () => {
+        statusFilter = b.dataset.status;
+        renderOrders();
+      };
+    });
 
-  el.querySelectorAll(".js-inv").forEach((btn) => {
-    btn.onclick = () => {
-      const o = orders.find((x) => x._id === btn.dataset.id);
-      if (!o) return;
-      const w = window.open("", "_blank", "width=700,height=700");
-      w.document.write(`
-        <html><head><title>Invoice ${escapeHtml(o.orderNumber)}</title></head><body style="font-family:sans-serif;padding:24px;">
-        <h2>Shayam Cafe — Tax Invoice</h2>
-        <p><strong>Order:</strong> ${escapeHtml(o.orderNumber)} | <strong>Date:</strong> ${new Date(o.createdAt).toLocaleString()}</p>
-        <p><strong>Customer:</strong> ${escapeHtml(o.customerDetails.name)} (${escapeHtml(o.customerDetails.phone)})</p>
-        <hr/><ul>${o.items.map((i) => `<li>${escapeHtml(i.name)} × ${i.quantity} = ₹${i.lineTotal}</li>`).join("")}</ul>
-        <p>Subtotal: ₹${o.pricing.subtotal} | Tax: ₹${o.pricing.taxAmount} | Delivery: ₹${o.pricing.deliveryFee} | Discount: ₹${o.pricing.discountAmount}</p>
-        <h3>Grand Total: ₹${o.pricing.grandTotal}</h3>
-        <script>window.print();</script></body></html>
-      `);
-      w.document.close();
+    document.getElementById("ord-search-btn").onclick = () => {
+      searchFilter = document.getElementById("ord-search").value.trim();
+      renderOrders();
     };
-  });
+
+    el.querySelectorAll(".js-next-stage").forEach((btn) => {
+      btn.onclick = async () => {
+        const nextStage = btn.dataset.next;
+        if (!confirm(`Confirm ${btn.dataset.num} -> "${nextStage}"?`)) return;
+        btn.disabled = true;
+        try {
+          await api.patch(`/admin/orders/${btn.dataset.id}/status`, { status: nextStage });
+          showToast(`${btn.dataset.num} updated to ${nextStage}`);
+          renderOrders();
+        } catch (err) {
+          showToast(err.message, "error");
+          btn.disabled = false;
+        }
+      };
+    });
+
+    el.querySelectorAll(".js-cancel-ord").forEach((btn) => {
+      btn.onclick = async () => {
+        const reason = prompt(`Cancel ${btn.dataset.num}? Enter cancellation reason (optional):`);
+        if (reason === null) return;
+        try {
+          await api.patch(`/admin/orders/${btn.dataset.id}/status`, { status: "Cancelled", note: reason });
+          showToast(`${btn.dataset.num} cancelled`, "warning");
+          renderOrders();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+    });
+
+    el.querySelectorAll(".js-status").forEach((sel) => {
+      sel.onchange = async () => {
+        try {
+          await api.patch(`/admin/orders/${sel.dataset.id}/status`, { status: sel.value });
+          showToast(`Status updated to ${sel.value}`);
+          renderOrders();
+        } catch (err) {
+          showToast(err.message, "error");
+          renderOrders();
+        }
+      };
+    });
+
+    el.querySelectorAll(".js-cod").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!confirm(`Confirm payment received for ${btn.dataset.num}?`)) return;
+        btn.disabled = true;
+        try {
+          await api.patch(`/admin/orders/${btn.dataset.id}/collect-payment`, {});
+          showToast(`${btn.dataset.num} marked as PAID & invoice updated`);
+          renderOrders();
+        } catch (err) {
+          showToast(err.message, "error");
+          btn.disabled = false;
+        }
+      };
+    });
+
+    el.querySelectorAll(".js-inv").forEach((btn) => {
+      btn.onclick = () => {
+        const o = orders.find((x) => x._id === btn.dataset.id);
+        if (!o) return;
+        const w = window.open("", "_blank", "width=700,height=700");
+        w.document.write(`
+          <html><head><title>Invoice ${escapeHtml(o.orderNumber)}</title></head><body style="font-family:sans-serif;padding:24px;">
+          <h2>Shayam Cafe — Tax Invoice</h2>
+          <p><strong>Order:</strong> ${escapeHtml(o.orderNumber)} | <strong>Date:</strong> ${new Date(o.createdAt).toLocaleString()}</p>
+          <p><strong>Customer:</strong> ${escapeHtml(o.customerDetails.name)} (${escapeHtml(o.customerDetails.phone)})</p>
+          <p><strong>Stage:</strong> ${escapeHtml(o.status)} | <strong>Payment:</strong> ${escapeHtml(o.paymentMethod.toUpperCase())} (${escapeHtml(o.paymentStatus.toUpperCase())})</p>
+          <hr/><ul>${o.items.map((i) => `<li>${escapeHtml(i.name)} × ${i.quantity} = ₹${i.lineTotal}</li>`).join("")}</ul>
+          <p>Subtotal: ₹${o.pricing.subtotal} | Tax: ₹${o.pricing.taxAmount} | Delivery: ₹${o.pricing.deliveryFee} | Discount: ₹${o.pricing.discountAmount}</p>
+          <h3>Grand Total: ₹${o.pricing.grandTotal}</h3>
+          <script>window.print();</script></body></html>
+        `);
+        w.document.close();
+      };
+    });
+  }
+
+  await renderOrders();
 }
 
 async function loadProducts(el) {
