@@ -64,14 +64,47 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.ed-hero-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--ink);
+  background: var(--bg-primary);
+}
+
+.ed-hero-tab {
+  padding: 0.65rem 0.5rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-right: 1px solid var(--ink);
+  color: var(--text-muted);
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ed-hero-tab:last-child {
+  border-right: none;
+}
+
+.ed-hero-tab.active,
+.ed-hero-tab:hover {
+  background: var(--ink);
+  color: var(--bg-primary);
 }
 
 .ed-hero-photo-caption {
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.9rem;
   background: var(--white);
   border-top: 1px solid var(--ink);
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;

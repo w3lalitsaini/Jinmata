@@ -53,7 +53,10 @@
       <section class="ed-hero">
         <div class="ed-container ed-hero-grid">
           <div>
-            <span class="ed-eyebrow gs-hero"><span class="ed-eyebrow-num">00 /</span> JAIPUR · COFFEE &amp; KITCHEN</span>
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <span class="ed-eyebrow gs-hero"><span class="ed-eyebrow-num">00 /</span> JAIPUR · COFFEE &amp; KITCHEN</span>
+              <span id="hero-live-status" class="ed-tag gs-hero">● Open Now</span>
+            </div>
             <h1 class="ed-hero-display gs-hero">
               SHAYAM<br /><span>CAFÉ.</span>
             </h1>
@@ -70,8 +73,9 @@
             </div>
           </div>
 
-          <figure class="ed-hero-photo-frame gs-hero">
+          <figure class="ed-hero-photo-frame gs-hero" id="hero-spotlight-frame">
             <img
+              id="hero-spotlight-img"
               src="/images/cafe.jpg"
               alt="Shayam Cafe espresso bar and dining space"
               width="640"
@@ -79,9 +83,14 @@
               loading="eager"
               fetchpriority="high"
             />
+            <div class="ed-hero-tabs" role="tablist" aria-label="Cafe Highlights">
+              <button type="button" class="ed-hero-tab active" role="tab" aria-selected="true" data-slide="0">01 Espresso</button>
+              <button type="button" class="ed-hero-tab" role="tab" aria-selected="false" data-slide="1">02 Kitchen</button>
+              <button type="button" class="ed-hero-tab" role="tab" aria-selected="false" data-slide="2">03 Juices</button>
+            </div>
             <figcaption class="ed-hero-photo-caption">
-              <span>Issue 01 · House Roast &amp; Kitchen</span>
-              <span style="color:var(--accent-primary);font-weight:700;">Dine-In &amp; QR Order</span>
+              <span id="hero-spotlight-label">House Roast &amp; Dining</span>
+              <a id="hero-spotlight-link" href="/menu" style="color:var(--accent-primary);font-weight:700;">Order Now →</a>
             </figcaption>
           </figure>
         </div>

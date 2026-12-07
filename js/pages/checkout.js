@@ -17,7 +17,7 @@ async function initCheckout() {
     root.innerHTML = `
       <div class="empty-state">
         <h2>Your cart is empty</h2>
-        <a href="/menu" class="btn btn-primary" style="margin-top:1rem;">Browse Menu</a>
+        <a href="/menu" class="ed-btn ed-btn-ink" style="margin-top:1rem;">Browse Menu</a>
       </div>
     `;
     return;
@@ -59,25 +59,25 @@ async function initCheckout() {
     <div class="ed-split-panel">
       <form id="checkout-form" class="ed-box ed-form-stack">
         <h2>Customer &amp; Order Details</h2>
-        <div class="form-group"><label for="co-name">Full Name</label><input id="co-name" type="text" name="name" required class="input" value="${escapeHtml(user?.name || "")}" /></div>
-        <div class="form-group"><label for="co-email">Email</label><input id="co-email" type="email" name="email" required class="input" value="${escapeHtml(user?.email || "")}" /></div>
-        <div class="form-group"><label for="co-phone">Phone</label><input id="co-phone" type="tel" name="phone" required class="input" value="${escapeHtml(user?.phone || "")}" /></div>
-        <div class="form-group">
+        <div class="ed-form-group"><label for="co-name">Full Name</label><input id="co-name" type="text" name="name" required class="input" value="${escapeHtml(user?.name || "")}" /></div>
+        <div class="ed-form-group"><label for="co-email">Email</label><input id="co-email" type="email" name="email" required class="input" value="${escapeHtml(user?.email || "")}" /></div>
+        <div class="ed-form-group"><label for="co-phone">Phone</label><input id="co-phone" type="tel" name="phone" required class="input" value="${escapeHtml(user?.phone || "")}" /></div>
+        <div class="ed-form-group">
           <label for="co-type">Order Type</label>
           <select id="co-type" name="orderType" class="select">${orderTypeOptions.join("")}</select>
         </div>
-        <div class="form-group" id="co-addr-group">
+        <div class="ed-form-group" id="co-addr-group">
           <label for="co-address">Delivery Address</label>
           <textarea id="co-address" name="address" rows="2" class="textarea">${escapeHtml(savedAddr)}</textarea>
         </div>
-        <div class="form-group">
+        <div class="ed-form-group">
           <label for="co-notes">Order Notes</label>
           <input id="co-notes" type="text" name="orderNotes" class="input" value="${tableCode ? `Table ${escapeHtml(tableCode)}` : ""}" placeholder="Less sugar, extra napkins..." />
         </div>
-        <div class="form-group">
+        <div class="ed-form-group">
           <label for="co-pay">Payment Method</label>
           <select id="co-pay" name="paymentMethod" class="select">${paymentOptions.join("")}</select>
-          ${orderCfg.enableRazorpay && !user ? `<small style="color:var(--stone);">Sign in to pay online with Razorpay.</small>` : ""}
+          ${orderCfg.enableRazorpay && !user ? `<small style="color:var(--text-muted);">Sign in to pay online with Razorpay.</small>` : ""}
         </div>
         <button type="submit" id="place-order-btn" class="ed-btn ed-btn-accent ed-btn-full">Place Order</button>
       </form>
@@ -100,7 +100,7 @@ async function initCheckout() {
         <ul style="list-style:none;display:flex;flex-direction:column;gap:0.45rem;margin-bottom:1rem;font-size:0.9rem;">
           ${res.data.items.map((i) => `<li style="display:flex;justify-content:space-between;"><span>${escapeHtml(i.name)} × ${i.quantity}</span><span>₹${i.lineTotal}</span></li>`).join("")}
         </ul>
-        <div class="form-stack" style="gap:0.4rem;font-size:0.92rem;border-top:1px solid var(--border-soft);padding-top:0.75rem;">
+        <div class="ed-form-stack" style="gap:0.4rem;font-size:0.92rem;border-top:1px solid var(--border-ink);padding-top:0.75rem;">
           <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>₹${p.subtotal}</span></div>
           <div style="display:flex;justify-content:space-between;"><span>Tax (${p.taxRate}%)</span><span>₹${p.taxAmount}</span></div>
           <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span>${p.deliveryFee === 0 ? "Free" : `₹${p.deliveryFee}`}</span></div>

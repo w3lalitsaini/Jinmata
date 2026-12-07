@@ -46,7 +46,7 @@ export async function initEdNavbar(activePath = window.location.pathname) {
         <div class="ed-nav-right">
           <a href="/menu" class="ed-btn ed-btn-accent ed-btn-sm ed-nav-hide-xs">Menu</a>
           <a href="/login" id="nav-auth-link" class="ed-btn ed-btn-outline ed-btn-sm ed-nav-hide-xs">Account</a>
-          <a href="/admin" id="nav-admin-link" class="ed-btn ed-btn-ink ed-btn-sm hidden">Admin</a>
+          <a href="/admin" id="nav-admin-link" class="ed-btn ed-btn-ink ed-btn-sm ed-nav-hide-xs hidden">Admin</a>
           <button type="button" id="open-cart-btn" class="ed-cart-pill" aria-label="Open Cart">
             Cart <span id="cart-badge" class="ed-cart-count">0</span>
           </button>
@@ -101,6 +101,13 @@ export async function initEdNavbar(activePath = window.location.pathname) {
   const mobileDrawer = document.getElementById("mobile-drawer");
   document.getElementById("mobile-toggle-btn").onclick = () => mobileDrawer.classList.remove("hidden");
   document.getElementById("mobile-close-btn").onclick = () => mobileDrawer.classList.add("hidden");
+  mobileDrawer.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", () => mobileDrawer.classList.add("hidden"));
+  });
+
+  window.addEventListener("scroll", () => {
+    document.getElementById("navbar")?.classList.toggle("scrolled", window.scrollY > 12);
+  });
 
   async function renderDrawer() {
     const { items, count, subtotal } = await getCartSummary();

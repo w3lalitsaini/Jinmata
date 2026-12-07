@@ -31,7 +31,7 @@ async function initTrackOrder() {
           <p style="font-size:0.9rem;color:var(--stone);margin-bottom:1rem;">
             Type: ${escapeHtml(o.orderType)} ${o.tableCode ? `· Table ${escapeHtml(o.tableCode)}` : ""} · Total: ₹${o.pricing.grandTotal}
           </p>
-          <div class="form-stack" style="gap:0.5rem;">
+          <div class="ed-form-stack" style="gap:0.5rem;">
             ${(o.statusHistory || [])
               .map(
                 (h) => `

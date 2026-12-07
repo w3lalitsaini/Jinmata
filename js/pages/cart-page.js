@@ -28,7 +28,7 @@ async function renderCartPage() {
       <div class="empty-state">
         <h2>Your Cart is Empty</h2>
         <p style="margin:0.75rem 0 1.25rem;">Browse our digital menu to add coffee, juices, or snacks.</p>
-        <a href="/menu" class="btn btn-primary">Explore Menu</a>
+        <a href="/menu" class="ed-btn ed-btn-ink">Explore Menu</a>
       </div>
     `;
     return;
@@ -92,14 +92,14 @@ async function refreshSummary(items) {
       <h2 style="margin-bottom:1rem;font-size:1.3rem;">Order Summary</h2>
       <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
         <input id="coupon-input" type="text" class="input" placeholder="Coupon code (e.g. WELCOME10)" value="${escapeHtml(couponCode)}" />
-        <button type="button" id="apply-coupon-btn" class="btn btn-outline btn-sm">Apply</button>
+        <button type="button" id="apply-coupon-btn" class="ed-btn ed-btn-outline ed-btn-sm">Apply</button>
       </div>
-      <div class="form-stack" style="gap:0.5rem;font-size:0.94rem;">
+      <div class="ed-form-stack" style="gap:0.5rem;font-size:0.94rem;">
         <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>₹${p.subtotal}</span></div>
         <div style="display:flex;justify-content:space-between;"><span>Tax (${p.taxRate}%)</span><span>₹${p.taxAmount}</span></div>
         <div style="display:flex;justify-content:space-between;"><span>Delivery Fee</span><span>${p.deliveryFee === 0 ? "Free" : `₹${p.deliveryFee}`}</span></div>
         ${p.discountAmount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--success);"><span>Discount</span><span>−₹${p.discountAmount}</span></div>` : ""}
-        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.12rem;border-top:1px solid var(--border-soft);padding-top:0.65rem;margin-top:0.35rem;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.12rem;border-top:1px solid var(--border-ink);padding-top:0.65rem;margin-top:0.35rem;">
           <span>Grand Total</span><span>₹${p.grandTotal}</span>
         </div>
       </div>

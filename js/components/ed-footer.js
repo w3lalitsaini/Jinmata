@@ -47,7 +47,7 @@ export async function initEdFooter() {
               <li><a href="/terms">Terms &amp; Conditions</a></li>
               <li><a href="/refund-policy">Refund Policy</a></li>
             </ul>
-            <form id="footer-newsletter-form" style="display:flex;gap:0.4rem;">
+            <form id="footer-newsletter-form" class="ed-footer-newsletter">
               <label for="newsletter-email" class="sr-only">Email address</label>
               <input id="newsletter-email" type="email" name="email" placeholder="Your email" required class="input" />
               <button type="submit" class="ed-btn ed-btn-accent ed-btn-sm">Join</button>

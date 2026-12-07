@@ -5,14 +5,69 @@ import { renderEdProductCard } from "../components/ed-product-card.js";
 import { openModal, closeModal } from "../components/modal.js";
 import { addToCart, updateCartQuantity, getCartItems, subscribeCart } from "../core/cart.js";
 import { showToast } from "../components/toast.js";
-import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
+import { escapeHtml, resolveImageUrl, isCafeOpenNow } from "../utils/sanitize.js";
 import { Animations } from "../core/animations.js";
 
 let featuredProducts = [];
 let reviewList = [];
 let reviewIdx = 0;
 
+const HERO_SLIDES = [
+  { src: "/images/cafe.jpg", label: "House Roast & Dining", href: "/menu?category=coffee" },
+  { src: "/items/Burger.jpg", label: "Scratch Kitchen Plates", href: "/menu?category=fast-food" },
+  { src: "/items/mango.jpg", label: "Cold-Pressed Juices", href: "/menu?category=juices" }
+];
+
+function setupInteractiveHero() {
+  const statusEl = document.getElementById("hero-live-status");
+  if (statusEl) {
+    statusEl.textContent = isCafeOpenNow() ? "● Open Now" : "● Opens 8:00 AM";
+  }
+
+  const imgEl = document.getElementById("hero-spotlight-img");
+  const labelEl = document.getElementById("hero-spotlight-label");
+  const linkEl = document.getElementById("hero-spotlight-link");
+  const tabs = Array.from(document.querySelectorAll(".ed-hero-tab"));
+  const frame = document.getElementById("hero-spotlight-frame");
+  if (!imgEl || !tabs.length) return;
+
+  let currentSlide = 0;
+  let timer = null;
+
+  function showSlide(index) {
+    currentSlide = index;
+    const s = HERO_SLIDES[index];
+    tabs.forEach((t, i) => {
+      const active = i === index;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", String(active));
+    });
+    imgEl.style.opacity = "0.25";
+    setTimeout(() => {
+      imgEl.src = s.src;
+      labelEl.textContent = s.label;
+      linkEl.href = s.href;
+      imgEl.style.opacity = "1";
+    }, 140);
+  }
+
+  tabs.forEach((t) => {
+    t.addEventListener("click", () => showSlide(Number(t.dataset.slide)));
+  });
+
+  const startAuto = () => {
+    clearInterval(timer);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    timer = setInterval(() => showSlide((currentSlide + 1) % HERO_SLIDES.length), 5000);
+  };
+
+  frame?.addEventListener("mouseenter", () => clearInterval(timer));
+  frame?.addEventListener("mouseleave", startAuto);
+  startAuto();
+}
+
 async function initHome() {
+  setupInteractiveHero();
   await initEdNavbar("/");
   initEdFooter();
   Animations.animateHero();
