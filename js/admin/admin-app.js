@@ -328,22 +328,39 @@ async function loadOverview(el) {
       </div>
 
       <div class="panel">
-        <h3 style="margin-bottom:0.65rem;">Digital QR Menu Code Generator</h3>
-        <p style="font-size:0.86rem;color:var(--stone);margin-bottom:1rem;">Generate printable QR codes pointing directly to your production menu.</p>
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-          <select id="qr-table-select" class="select" style="max-width:220px;">
-            <option value="">General Menu (/menu)</option>
-            ${Array.from({ length: 20 }, (_, i) => {
-              const code = `T${String(i + 1).padStart(2, "0")}`;
-              return `<option value="${code}">Table ${code} (/menu?table=${code})</option>`;
-            }).join("")}
-          </select>
-          <button type="button" id="qr-gen-btn" class="btn btn-accent btn-sm">Generate QR</button>
-          <a id="qr-download-link" href="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" download="shayam-cafe-menu-qr.png" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Download QR PNG</a>
+        <h3 style="margin-bottom:0.45rem;">Custom Branded QR Menu Generator</h3>
+        <p style="font-size:0.86rem;color:var(--stone);margin-bottom:1rem;">Generate printable table-tent QR cards with your logo, brand name, and high-error-correction scannable QR code.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.65rem;margin-bottom:0.85rem;">
+          <label>Table / Target
+            <select id="qr-table-select" class="select">
+              <option value="">General Menu (/menu)</option>
+              ${Array.from({ length: 20 }, (_, i) => {
+                const code = `T${String(i + 1).padStart(2, "0")}`;
+                return `<option value="${code}">Table ${code} (/menu?table=${code})</option>`;
+              }).join("")}
+            </select>
+          </label>
+          <label>Brand Name
+            <input type="text" id="qr-brand-input" value="SHAYAM CAFE" class="input" />
+          </label>
+          <label>Caption / Callout
+            <input type="text" id="qr-caption-input" value="SCAN FOR DIGITAL MENU" class="input" />
+          </label>
+          <label>Center Logo URL (Optional)
+            <input type="text" id="qr-logo-input" placeholder="Leave blank for SHAYAM emblem" class="input" />
+          </label>
         </div>
-        <div style="margin-top:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
-          <img id="qr-preview-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fshayam-cafe.vercel.app%2Fmenu" alt="Shayam Cafe QR Code" width="160" height="160" style="border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff;" />
-          <div><strong id="qr-url-label" style="font-size:0.88rem;word-break:break-all;">https://shayam-cafe.vercel.app/menu</strong></div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="qr-gen-btn" class="btn btn-accent btn-sm">Generate Branded QR</button>
+          <button type="button" id="qr-dl-btn" class="btn btn-primary btn-sm">Download Branded PNG</button>
+        </div>
+        <div style="margin-top:1.15rem;display:flex;align-items:flex-start;gap:1.5rem;flex-wrap:wrap;">
+          <canvas id="qr-branded-canvas" width="520" height="660" style="width:260px;height:330px;border:1px solid var(--border);background:#F5F1E8;"></canvas>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <strong>Target URL:</strong>
+            <code id="qr-url-label" style="font-size:0.86rem;word-break:break-all;">https://shayam-cafe.vercel.app/menu</code>
+            <small style="color:var(--stone);">Uses ECC-H (30% error correction) so the center logo badge scans cleanly on all phone cameras.</small>
+          </div>
         </div>
       </div>
     `;
@@ -412,20 +429,118 @@ async function loadOverview(el) {
     }
 
     const qrSelect = document.getElementById("qr-table-select");
+    const qrBrandInput = document.getElementById("qr-brand-input");
+    const qrCapInput = document.getElementById("qr-caption-input");
+    const qrLogoInput = document.getElementById("qr-logo-input");
     const qrGen = document.getElementById("qr-gen-btn");
-    const qrImg = document.getElementById("qr-preview-img");
-    const qrDl = document.getElementById("qr-download-link");
+    const qrDlBtn = document.getElementById("qr-dl-btn");
+    const qrCanvas = document.getElementById("qr-branded-canvas");
     const qrLabel = document.getElementById("qr-url-label");
+
+    function drawFallbackEmblem(ctx, cx, cy, size) {
+      ctx.fillStyle = "#171714";
+      ctx.fillRect(cx - size / 2, cy - size / 2, size, size);
+      ctx.fillStyle = "#F5F1E8";
+      ctx.font = `700 ${Math.round(size * 0.58)}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("S", cx - size * 0.1, cy + 2);
+      ctx.fillStyle = "#E65336";
+      ctx.beginPath();
+      ctx.arc(cx + size * 0.22, cy + size * 0.16, size * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    async function renderBrandedQr() {
+      if (!qrCanvas) return;
+      const ctx = qrCanvas.getContext("2d");
+      const table = qrSelect.value;
+      const brand = (qrBrandInput.value || "SHAYAM CAFE").trim().toUpperCase();
+      const caption = (qrCapInput.value || "SCAN FOR DIGITAL MENU").trim().toUpperCase();
+      const logoUrl = (qrLogoInput.value || "").trim();
+      const targetUrl = table
+        ? `https://shayam-cafe.vercel.app/menu?table=${encodeURIComponent(table)}`
+        : "https://shayam-cafe.vercel.app/menu";
+      qrLabel.textContent = targetUrl;
+
+      // Background & editorial frame
+      ctx.fillStyle = "#F5F1E8";
+      ctx.fillRect(0, 0, 520, 660);
+      ctx.strokeStyle = "#171714";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(16, 16, 488, 628);
+
+      // Header brand text
+      ctx.fillStyle = "#171714";
+      ctx.font = '700 32px "Space Grotesk", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(brand, 260, 66);
+
+      ctx.fillStyle = "#E65336";
+      ctx.font = '700 13px "Space Grotesk", sans-serif';
+      ctx.fillText("SPECIALTY COFFEE & KITCHEN · SIKAR", 260, 96);
+
+      // Load high-ECC QR image
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&ecc=H&color=171714&bgcolor=F5F1E8&margin=1&data=${encodeURIComponent(targetUrl)}`;
+      const qrImg = new Image();
+      qrImg.crossOrigin = "anonymous";
+      qrImg.onload = () => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(68, 124, 384, 384);
+        ctx.strokeStyle = "#171714";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(68, 124, 384, 384);
+        ctx.drawImage(qrImg, 80, 136, 360, 360);
+
+        // Center badge frame
+        const badgeSize = 84;
+        ctx.fillStyle = "#F5F1E8";
+        ctx.fillRect(260 - badgeSize / 2 - 5, 316 - badgeSize / 2 - 5, badgeSize + 10, badgeSize + 10);
+
+        if (logoUrl) {
+          const logoImg = new Image();
+          logoImg.crossOrigin = "anonymous";
+          logoImg.onload = () => {
+            ctx.drawImage(logoImg, 260 - badgeSize / 2, 316 - badgeSize / 2, badgeSize, badgeSize);
+          };
+          logoImg.onerror = () => drawFallbackEmblem(ctx, 260, 316, badgeSize);
+          logoImg.src = logoUrl;
+        } else {
+          drawFallbackEmblem(ctx, 260, 316, badgeSize);
+        }
+
+        // Table / Footer label
+        ctx.fillStyle = "#171714";
+        ctx.fillRect(68, 534, 384, 44);
+        ctx.fillStyle = "#F5F1E8";
+        ctx.font = '700 16px "Space Grotesk", sans-serif';
+        ctx.fillText(table ? `TABLE ${table} · ${caption}` : caption, 260, 557);
+
+        ctx.fillStyle = "#74716A";
+        ctx.font = '500 13px "DM Sans", sans-serif';
+        ctx.fillText("Near CLC, Piprali Road, Sikar · 9887374746", 260, 608);
+      };
+      qrImg.src = qrApi;
+    }
+
     if (qrGen) {
-      qrGen.onclick = () => {
-        const table = qrSelect.value;
-        const targetUrl = table
-          ? `https://shayam-cafe.vercel.app/menu?table=${encodeURIComponent(table)}`
-          : "https://shayam-cafe.vercel.app/menu";
-        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(targetUrl)}`;
-        qrImg.src = qrApi;
-        qrDl.href = qrApi;
-        qrLabel.textContent = targetUrl;
+      qrGen.onclick = renderBrandedQr;
+      renderBrandedQr();
+    }
+    if (qrDlBtn) {
+      qrDlBtn.onclick = () => {
+        try {
+          const url = qrCanvas.toDataURL("image/png");
+          const a = document.createElement("a");
+          const t = qrSelect.value;
+          a.href = url;
+          a.download = t ? `shayam-cafe-table-${t}-qr.png` : "shayam-cafe-menu-qr.png";
+          a.click();
+          showToast("Branded QR PNG downloaded");
+        } catch {
+          showToast("If using an external logo URL without CORS, leave Logo URL blank for the built-in emblem.", "warning");
+        }
       };
     }
   }
