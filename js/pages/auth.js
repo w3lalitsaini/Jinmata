@@ -154,9 +154,9 @@ async function initAuthPage() {
         showToast("Signed in successfully!");
         window.location.href = redirectTarget;
       } catch (err) {
-        if (err.status === 403 && err.message.toLowerCase().includes("verify")) {
+        if (err.status === 403 && (err.data?.requiresVerification || err.message.toLowerCase().includes("verify"))) {
           sessionStorage.setItem("sc_pending_email", loginForm.email.value);
-          showToast("Please verify your email OTP first.", "error");
+          showToast(err.message || "Please verify your email OTP first.", err.message.toLowerCase().includes("could not send") ? "error" : "info");
           window.location.href = `/verify-otp?email=${encodeURIComponent(loginForm.email.value)}`;
           return;
         }
