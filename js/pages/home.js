@@ -1,7 +1,8 @@
 import { api } from "../core/api.js";
-import { initNavbar } from "../components/navbar.js";
-import { initFooter } from "../components/footer.js";
-import { renderProductCard } from "../components/product-card.js";
+import { initEdNavbar } from "../components/ed-navbar.js";
+import { initEdFooter } from "../components/ed-footer.js";
+import { renderEdProductCard } from "../components/ed-product-card.js";
+import { openModal, closeModal } from "../components/modal.js";
 import { addToCart, updateCartQuantity, getCartItems, subscribeCart } from "../core/cart.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
@@ -12,24 +13,22 @@ let reviewList = [];
 let reviewIdx = 0;
 
 async function initHome() {
-  await initNavbar("/");
-  initFooter();
+  await initEdNavbar("/");
+  initEdFooter();
   Animations.animateHero();
 
   try {
-    const [settingsRes, prodRes, offersRes, revRes, galRes] = await Promise.all([
+    const [settingsRes, catRes, prodRes, revRes, galRes] = await Promise.all([
       api.get("/settings").catch(() => null),
+      api.get("/categories"),
       api.get("/products?featured=true&limit=8"),
-      api.get("/offers").catch(() => null),
       api.get("/reviews").catch(() => null),
       api.get("/gallery").catch(() => null)
     ]);
 
     const s = settingsRes?.data?.settings;
-    if (s?.hero) {
-      if (s.hero.badge) document.getElementById("hero-badge").textContent = s.hero.badge;
-      if (s.hero.title) document.getElementById("hero-title").textContent = s.hero.title;
-      if (s.hero.subtitle) document.getElementById("hero-subtitle").textContent = s.hero.subtitle;
+    if (s?.hero?.subtitle) {
+      document.getElementById("hero-subtitle").textContent = s.hero.subtitle;
     }
     if (s?.about) {
       if (s.about.storyTitle) document.getElementById("home-story-title").textContent = s.about.storyTitle;
@@ -37,34 +36,35 @@ async function initHome() {
     }
     if (s?.contact) {
       if (s.contact.openingHours) {
-        document.getElementById("hero-hours-note").textContent = `Open: ${s.contact.openingHours}`;
+        document.getElementById("hero-hours-text").textContent = s.contact.openingHours;
         document.getElementById("home-loc-hours").textContent = s.contact.openingHours;
       }
       if (s.contact.address) document.getElementById("home-loc-address").textContent = s.contact.address;
       if (s.contact.businessPhone) document.getElementById("home-loc-phone").textContent = s.contact.businessPhone;
+      if (s.contact.businessEmail) document.getElementById("home-loc-email").textContent = s.contact.businessEmail;
       if (s.contact.googleMapsEmbedUrl) document.getElementById("home-loc-map").src = s.contact.googleMapsEmbedUrl;
     }
 
+    // Categories index
+    const categories = catRes.data.categories || [];
+    document.getElementById("home-categories-list").innerHTML = categories
+      .map(
+        (c, idx) => `
+      <a href="/menu?category=${encodeURIComponent(c.slug)}" class="ed-cat-row">
+        <div>
+          <span class="ed-eyebrow" style="margin-right:0.75rem;"><span class="ed-eyebrow-num">${String(idx + 1).padStart(2, "0")}</span></span>
+          <span class="ed-cat-name">${escapeHtml(c.name)}</span>
+        </div>
+        <span class="ed-cat-meta">${escapeHtml(c.description || "Explore →")}</span>
+      </a>
+    `
+      )
+      .join("");
+
+    // Featured products
     featuredProducts = prodRes.data.products || [];
     await renderFeatured();
     subscribeCart(renderFeatured);
-
-    // Active DB offers
-    const offers = offersRes?.data?.offers || [];
-    if (offers.length) {
-      document.getElementById("home-offers-section").classList.remove("hidden");
-      document.getElementById("home-offers-grid").innerHTML = offers
-        .map(
-          (o) => `
-        <div class="card-panel">
-          <span class="badge badge-special">${escapeHtml(o.code)}</span>
-          <h3 style="margin:0.65rem 0 0.35rem;">${o.discountType === "percentage" ? `${o.discountValue}% Off` : `₹${o.discountValue} Off`}</h3>
-          <p style="font-size:0.9rem;color:var(--stone);">${escapeHtml(o.description || `Minimum order ₹${o.minOrderValue}`)}</p>
-        </div>
-      `
-        )
-        .join("");
-    }
 
     // Verified reviews carousel
     reviewList = revRes?.data?.reviews || [];
@@ -81,18 +81,32 @@ async function initHome() {
       };
     }
 
-    // Gallery preview
+    // Gallery collage + Lightbox
     const galleryItems = (galRes?.data?.items || []).slice(0, 6);
-    document.getElementById("home-gallery-grid").innerHTML = galleryItems
+    const galGrid = document.getElementById("home-gallery-grid");
+    galGrid.innerHTML = galleryItems
       .map(
         (g) => `
-      <a href="/gallery" class="gallery-item">
+      <div class="ed-gallery-tile js-home-lightbox" data-url="${escapeHtml(resolveImageUrl(g.imageUrl, 1000))}" data-title="${escapeHtml(g.title)}" data-caption="${escapeHtml(g.caption || "")}">
         <img src="${escapeHtml(resolveImageUrl(g.imageUrl, 600))}" alt="${escapeHtml(g.title)}" width="400" height="300" loading="lazy" />
-        <div class="gallery-caption"><strong>${escapeHtml(g.title)}</strong></div>
-      </a>
+      </div>
     `
       )
       .join("");
+
+    galGrid.addEventListener("click", (e) => {
+      const tile = e.target.closest(".js-home-lightbox");
+      if (!tile) return;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h3>${escapeHtml(tile.dataset.title)}</h3>
+          <button type="button" class="ed-btn ed-btn-outline ed-btn-sm" id="close-home-lb">Close</button>
+        </div>
+        <img src="${escapeHtml(tile.dataset.url)}" alt="${escapeHtml(tile.dataset.title)}" style="width:100%;max-height:70vh;object-fit:contain;" />
+        <p style="margin-top:0.75rem;color:var(--text-muted);">${escapeHtml(tile.dataset.caption)}</p>
+      `);
+      document.getElementById("close-home-lb").onclick = closeModal;
+    });
   } catch (err) {
     document.getElementById("home-featured-grid").innerHTML = `
       <div class="error-state" style="grid-column:1/-1;">Unable to load menu: ${escapeHtml(err.message)}</div>
@@ -104,8 +118,8 @@ function renderReviewSlide() {
   const r = reviewList[reviewIdx];
   if (!r) return;
   document.getElementById("testimonial-slide").innerHTML = `
-    <div style="color:var(--peach);font-size:1.1rem;margin-bottom:0.5rem;">${"★".repeat(r.rating)}</div>
-    <p style="font-style:italic;font-size:1.05rem;margin-bottom:0.75rem;">“${escapeHtml(r.comment)}”</p>
+    <span class="ed-tag">${"★".repeat(r.rating)}</span>
+    <p class="ed-quote-text">“${escapeHtml(r.comment)}”</p>
     <strong>${escapeHtml(r.customerName)}</strong>
   `;
 }
@@ -113,12 +127,12 @@ function renderReviewSlide() {
 async function renderFeatured() {
   const grid = document.getElementById("home-featured-grid");
   if (!featuredProducts.length) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Explore our <a href="/menu" style="color:var(--terracotta);font-weight:600;">digital menu</a>.</div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Explore our <a href="/menu" style="color:var(--accent-primary);font-weight:700;">digital menu</a>.</div>`;
     return;
   }
   const cartItems = await getCartItems();
   const cartMap = new Map(cartItems.map((i) => [i.product?._id, i]));
-  grid.innerHTML = featuredProducts.slice(0, 4).map((p) => renderProductCard(p, cartMap.get(p._id) || null)).join("");
+  grid.innerHTML = featuredProducts.slice(0, 4).map((p) => renderEdProductCard(p, cartMap.get(p._id) || null)).join("");
 }
 
 document.addEventListener("click", async (e) => {
@@ -127,7 +141,7 @@ document.addEventListener("click", async (e) => {
     const product = featuredProducts.find((p) => p._id === addBtn.dataset.id);
     if (!product) return;
     await addToCart(product, 1, []);
-    showToast(`${product.name} added to cart`);
+    showToast(`${product.name} added to bag`);
     return;
   }
   const qtyBtn = e.target.closest(".js-card-qty");

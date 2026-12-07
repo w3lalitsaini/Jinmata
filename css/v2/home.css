@@ -1,0 +1,298 @@
+/* Editorial Magazine Homepage Layout */
+.ed-hero {
+  border-bottom: 1px solid var(--ink);
+  padding: 2.5rem 0 3.5rem;
+}
+
+.ed-hero-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+  align-items: end;
+}
+
+@media (min-width: 920px) {
+  .ed-hero-grid {
+    grid-template-columns: 7fr 5fr;
+    gap: 3rem;
+  }
+}
+
+.ed-hero-display {
+  font-size: clamp(3.4rem, 10vw, 7.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.ed-hero-display span {
+  color: var(--accent-primary);
+}
+
+.ed-hero-lead {
+  font-size: clamp(1.02rem, 1.5vw, 1.22rem);
+  color: var(--text-muted);
+  max-width: 520px;
+  margin-bottom: 1.75rem;
+}
+
+.ed-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.ed-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-ink);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ed-hero-photo-frame {
+  position: relative;
+  border: 1px solid var(--ink);
+  background: var(--bg-secondary);
+}
+
+.ed-hero-photo-frame img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.ed-hero-photo-caption {
+  padding: 0.65rem 0.9rem;
+  background: var(--white);
+  border-top: 1px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Manifesto / Brand Intro */
+.ed-manifesto {
+  background: var(--ink);
+  color: var(--bg-primary);
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ed-manifesto-text {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.65rem, 3.6vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  max-width: 1020px;
+}
+
+.ed-manifesto-text mark {
+  background: none;
+  color: var(--accent-secondary);
+}
+
+/* Editorial Section Frame */
+.ed-section {
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--border-ink);
+}
+
+.ed-section-alt {
+  background: var(--bg-secondary);
+}
+
+.ed-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.25rem;
+}
+
+.ed-section-title {
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  margin-top: 0.4rem;
+}
+
+/* Asymmetric Featured Menu */
+.ed-featured-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .ed-featured-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1060px) {
+  .ed-featured-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Food Experience Collage */
+.ed-collage {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 820px) {
+  .ed-collage {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+.ed-collage-main img {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  max-height: 520px;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+.ed-collage-side {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-rows: 1fr 1fr;
+}
+
+.ed-collage-side img {
+  width: 100%;
+  height: 248px;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+/* Category Index Strip */
+.ed-cat-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--ink);
+}
+
+.ed-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 0.5rem;
+  border-bottom: 1px solid var(--ink);
+  transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+.ed-cat-row:hover {
+  background: var(--white);
+  padding-left: 1rem;
+}
+
+.ed-cat-name {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+}
+
+.ed-cat-meta {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Story Spread */
+.ed-story-grid {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .ed-story-grid {
+    grid-template-columns: 1fr 1.1fr;
+  }
+}
+
+.ed-story-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+
+/* Gallery Collage */
+.ed-gallery-collage {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.ed-gallery-tile {
+  position: relative;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  background: var(--bg-secondary);
+}
+
+.ed-gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.ed-gallery-tile:hover img {
+  transform: scale(1.05);
+}
+
+/* Testimonials */
+.ed-quote-box {
+  background: var(--white);
+  border: 1px solid var(--ink);
+  padding: 2.25rem;
+}
+
+.ed-quote-text {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  line-height: 1.35;
+  margin: 0.75rem 0 1.25rem;
+}
+
+/* Visit & Map */
+.ed-visit-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 860px) {
+  .ed-visit-grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+/* Final Vermilion CTA */
+.ed-final-cta {
+  background: var(--accent-primary);
+  color: var(--white);
+  padding: 4.5rem 0;
+}
+
+.ed-final-cta h2 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  max-width: 780px;
+  margin-bottom: 1.5rem;
+}

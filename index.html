@@ -3,191 +3,240 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shayam Cafe — Specialty Coffee, Cold-Pressed Juices &amp; Kitchen</title>
+    <title>SHAYAM CAFE — Specialty Coffee, Cold-Pressed Juices &amp; Kitchen</title>
     <meta
       name="description"
-      content="Shayam Cafe in Jaipur: single-origin coffee, cold-pressed juices, handcrafted plates, QR digital menu, online ordering, and table reservations."
+      content="SHAYAM CAFE in Jaipur: single-origin coffee, cold-pressed juices, freshly prepared plates, QR digital menu, and table reservations."
     />
     <link rel="canonical" href="https://shayam-cafe.vercel.app/" />
     <link rel="manifest" href="/manifest.json" />
     <meta property="og:type" content="restaurant.restaurant" />
-    <meta property="og:title" content="Shayam Cafe — Crafted Coffee, Warm Moments" />
-    <meta property="og:description" content="Order fresh coffee, juices, and artisanal plates online or reserve your table at Shayam Cafe." />
+    <meta property="og:title" content="SHAYAM CAFE — Bold Contemporary Café" />
+    <meta property="og:description" content="Explore the digital menu, order fresh coffee and plates, or book a table at Shayam Cafe." />
     <meta property="og:image" content="/images/cafe.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CafeOrCoffeeShop",
+        "name": "Shayam Cafe",
+        "servesCuisine": ["Coffee", "Cafe", "Fast Food", "Juices"],
+        "priceRange": "₹₹",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "123 Heritage Lane, C-Scheme",
+          "addressLocality": "Jaipur",
+          "addressRegion": "Rajasthan",
+          "postalCode": "302001",
+          "addressCountry": "IN"
+        },
+        "telephone": "+91-98765-43210",
+        "openingHours": "Mo-Su 08:00-22:30"
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/base/tokens.css" />
-    <link rel="stylesheet" href="/css/base/reset.css" />
-    <link rel="stylesheet" href="/css/components/ui.css" />
-    <link rel="stylesheet" href="/css/pages/pages.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/v2/tokens.css" />
+    <link rel="stylesheet" href="/css/v2/base.css" />
+    <link rel="stylesheet" href="/css/v2/components.css" />
+    <link rel="stylesheet" href="/css/v2/home.css" />
   </head>
   <body>
     <div id="site-header"></div>
 
     <main>
-      <!-- Hero -->
-      <section class="hero">
-        <img
-          src="/images/cafe.jpg"
-          alt="Shayam Cafe espresso bar and seating area"
-          loading="eager"
-          fetchpriority="high"
-          style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"
-        />
-        <div class="hero-scrim"></div>
-        <div class="container">
-          <div class="hero-content">
-            <span class="hero-pill gs-hero" id="hero-badge">Freshly Brewed Everyday</span>
-            <h1 class="hero-title gs-hero" id="hero-title">Crafted Coffee, Warm Moments</h1>
-            <p class="hero-subtitle gs-hero" id="hero-subtitle">
-              An artisanal neighborhood cafe serving specialty roasts, cold-pressed juices, and comforting plates in Jaipur.
+      <!-- B. Immersive Asymmetric Hero -->
+      <section class="ed-hero">
+        <div class="ed-container ed-hero-grid">
+          <div>
+            <span class="ed-eyebrow gs-hero"><span class="ed-eyebrow-num">00 /</span> JAIPUR · COFFEE &amp; KITCHEN</span>
+            <h1 class="ed-hero-display gs-hero">
+              SHAYAM<br /><span>CAFÉ.</span>
+            </h1>
+            <p class="ed-hero-lead gs-hero" id="hero-subtitle">
+              Single-origin Indian Arabica, cold-pressed seasonal juices, and a scratch kitchen serving warm plates from morning till late evening.
             </p>
-            <div class="hero-cta-group gs-hero">
-              <a href="/menu" class="btn btn-accent">Explore Menu</a>
-              <a href="/reservation" class="btn btn-outline-light">Book a Table</a>
+            <div class="ed-hero-actions gs-hero">
+              <a href="/menu" class="ed-btn ed-btn-accent">Explore Menu →</a>
+              <a href="/reservation" class="ed-btn ed-btn-outline">Book a Table</a>
             </div>
-            <p id="hero-hours-note" style="margin-top:1.1rem;font-size:0.84rem;color:rgba(247,243,235,0.82);"></p>
+            <div class="ed-hero-meta gs-hero">
+              <span><strong>Hours:</strong> <span id="hero-hours-text">Mon–Sun · 8:00 AM – 10:30 PM</span></span>
+              <span><strong>Location:</strong> <span id="hero-loc-short">C-Scheme, Jaipur</span></span>
+            </div>
           </div>
+
+          <figure class="ed-hero-photo-frame gs-hero">
+            <img
+              src="/images/cafe.jpg"
+              alt="Shayam Cafe espresso bar and dining space"
+              width="640"
+              height="800"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption class="ed-hero-photo-caption">
+              <span>Issue 01 · House Roast &amp; Kitchen</span>
+              <span style="color:var(--accent-primary);font-weight:700;">Dine-In &amp; QR Order</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <!-- Featured Menu -->
-      <section class="section">
-        <div class="container">
-          <div class="section-header">
-            <span class="section-eyebrow">Curated Selection</span>
-            <h2 class="section-title">Featured Menu</h2>
-            <p class="section-desc">Seasonal pours and house favorites crafted fresh in our kitchen.</p>
+      <!-- C. Brand Introduction Manifesto -->
+      <section class="ed-manifesto">
+        <div class="ed-container">
+          <span class="ed-eyebrow" style="color:rgba(245,241,232,0.6);margin-bottom:1.25rem;">
+            <span class="ed-eyebrow-num">01 /</span> BRAND STATEMENT
+          </span>
+          <p class="ed-manifesto-text">
+            A neighborhood space built around <mark>slow-brewed coffee</mark>, honest seasonal produce, and unhurried conversation—crafted fresh every morning.
+          </p>
+        </div>
+      </section>
+
+      <!-- D. Featured Menu -->
+      <section class="ed-section">
+        <div class="ed-container">
+          <div class="ed-section-head">
+            <div>
+              <span class="ed-eyebrow"><span class="ed-eyebrow-num">02 /</span> CURATED PICKS</span>
+              <h2 class="ed-section-title">Featured Menu</h2>
+            </div>
+            <a href="/menu" class="ed-btn ed-btn-outline ed-btn-sm">Full Digital Menu →</a>
           </div>
-          <div id="home-featured-grid" class="grid-4">
+          <div id="home-featured-grid" class="ed-featured-grid">
             <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
           </div>
-          <div style="text-align:center;margin-top:2rem;">
-            <a href="/menu" class="btn btn-outline">View Full Menu →</a>
+        </div>
+      </section>
+
+      <!-- E. Food Experience Collage -->
+      <section class="ed-section ed-section-alt">
+        <div class="ed-container">
+          <div class="ed-section-head">
+            <div>
+              <span class="ed-eyebrow"><span class="ed-eyebrow-num">03 /</span> FOOD CULTURE</span>
+              <h2 class="ed-section-title">From the Espresso Bar &amp; Grill</h2>
+            </div>
+          </div>
+          <div class="ed-collage">
+            <div class="ed-collage-main">
+              <img src="/items/Burger.jpg" alt="Freshly grilled burger and fries at Shayam Cafe" width="760" height="520" loading="lazy" />
+            </div>
+            <div class="ed-collage-side">
+              <img src="/items/coldcoffee.jpg" alt="Chilled house cold coffee" width="480" height="248" loading="lazy" />
+              <img src="/items/ClubSandwich.jpg" alt="Toasted sourdough club sandwich" width="480" height="248" loading="lazy" />
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- About the Cafe -->
-      <section class="section section-alt">
-        <div class="container grid-2">
-          <div>
-            <span class="section-eyebrow">Our Story</span>
-            <h2 class="section-title" id="home-story-title">Rooted in Slow Mornings</h2>
-            <p style="color:var(--stone);margin-bottom:1.25rem;" id="home-story-text">
-              Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
-            </p>
-            <a href="/about" class="btn btn-primary">Read Our Story</a>
+      <!-- F. Dynamic Categories Index -->
+      <section class="ed-section">
+        <div class="ed-container">
+          <div class="ed-section-head">
+            <div>
+              <span class="ed-eyebrow"><span class="ed-eyebrow-num">04 /</span> CATALOGUE INDEX</span>
+              <h2 class="ed-section-title">Explore by Category</h2>
+            </div>
           </div>
+          <div id="home-categories-list" class="ed-cat-list"></div>
+        </div>
+      </section>
+
+      <!-- G. Cafe Story -->
+      <section class="ed-section ed-section-alt">
+        <div class="ed-container ed-story-grid">
           <img
             src="/images/1.jpg"
-            alt="Warm ambiance inside Shayam Cafe"
-            width="600"
-            height="400"
+            alt="Inside Shayam Cafe dining room"
+            width="640"
+            height="480"
             loading="lazy"
-            style="border-radius:var(--radius-md);width:100%;aspect-ratio:3/2;object-fit:cover;"
           />
-        </div>
-      </section>
-
-      <!-- Why Choose Us -->
-      <section class="section section-dark">
-        <div class="container">
-          <div class="section-header">
-            <span class="section-eyebrow">Our Standards</span>
-            <h2 class="section-title">Why Choose Shayam Cafe</h2>
-            <p class="section-desc">Honest ingredients, consistent brewing, and attentive hospitality.</p>
-          </div>
-          <div class="grid-3">
-            <div class="feature-card">
-              <h3>Single-Origin Arabica</h3>
-              <p>Dialed-in espresso, velvety lattes, and slow-steeped cold brews prepared to order.</p>
-            </div>
-            <div class="feature-card">
-              <h3>Cold-Pressed Juices</h3>
-              <p>Fresh seasonal fruit pressed daily with zero artificial syrups or preservatives.</p>
-            </div>
-            <div class="feature-card">
-              <h3>Prepared Fresh Daily</h3>
-              <p>Toasted sourdough sandwiches, house-made burgers, and warm brownies from our kitchen.</p>
-            </div>
+          <div>
+            <span class="ed-eyebrow"><span class="ed-eyebrow-num">05 /</span> OUR STORY</span>
+            <h2 class="ed-section-title" id="home-story-title" style="margin-bottom:1rem;">Crafted in Jaipur</h2>
+            <p id="home-story-text" style="color:var(--text-muted);margin-bottom:1.5rem;font-size:1.02rem;">
+              Born from a love for slow mornings and honest ingredients, Shayam Cafe brings together ethically sourced Indian Arabica beans, seasonal fruits, and freshly baked goods.
+            </p>
+            <a href="/about" class="ed-btn ed-btn-ink">Read Full Story</a>
           </div>
         </div>
       </section>
 
-      <!-- Special Offers (Only shown when active coupons exist in DB) -->
-      <section id="home-offers-section" class="section hidden">
-        <div class="container">
-          <div class="section-header">
-            <span class="section-eyebrow">Active Offers</span>
-            <h2 class="section-title">Special Cafe Offers</h2>
-          </div>
-          <div id="home-offers-grid" class="grid-3"></div>
-        </div>
-      </section>
-
-      <!-- Testimonials Carousel (Only shown when verified reviews exist in DB) -->
-      <section id="home-reviews-section" class="section section-alt hidden">
-        <div class="container">
-          <div class="section-header">
-            <span class="section-eyebrow">Guest Reviews</span>
-            <h2 class="section-title">What Our Guests Say</h2>
-          </div>
-          <div style="max-width:680px;margin:0 auto;text-align:center;" aria-live="polite">
-            <article id="testimonial-slide" class="card-panel" style="min-height:170px;display:flex;flex-direction:column;justify-content:center;"></article>
-            <div style="display:flex;justify-content:center;gap:0.75rem;margin-top:1rem;">
-              <button type="button" id="prev-review-btn" class="btn btn-outline btn-sm" aria-label="Previous review">← Previous</button>
-              <button type="button" id="next-review-btn" class="btn btn-outline btn-sm" aria-label="Next review">Next →</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Gallery Preview -->
-      <section class="section">
-        <div class="container">
-          <div class="section-header">
-            <span class="section-eyebrow">Inside the Cafe</span>
-            <h2 class="section-title">Cafe &amp; Kitchen Gallery</h2>
-          </div>
-          <div id="home-gallery-grid" class="grid-3"></div>
-          <div style="text-align:center;margin-top:2rem;">
-            <a href="/gallery" class="btn btn-outline">View Full Gallery →</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reservation CTA & Location -->
-      <section class="section section-alt">
-        <div class="container">
-          <div class="cta-banner" style="margin-bottom:2.5rem;">
+      <!-- H. Editorial Gallery -->
+      <section class="ed-section">
+        <div class="ed-container">
+          <div class="ed-section-head">
             <div>
-              <h2 style="font-size:1.85rem;margin-bottom:0.35rem;">Reserve Your Table</h2>
-              <p style="color:rgba(247,243,235,0.86);">Check live seating availability and book your spot in seconds.</p>
+              <span class="ed-eyebrow"><span class="ed-eyebrow-num">06 /</span> VISUAL JOURNAL</span>
+              <h2 class="ed-section-title">Cafe Moments</h2>
             </div>
-            <a href="/reservation" class="btn btn-accent">Book a Table</a>
+            <a href="/gallery" class="ed-btn ed-btn-outline ed-btn-sm">All Photos →</a>
           </div>
+          <div id="home-gallery-grid" class="ed-gallery-collage"></div>
+        </div>
+      </section>
 
-          <div class="grid-2 card-panel" style="align-items:start;">
+      <!-- I. Authentic Testimonials (Shown only when verified reviews exist) -->
+      <section id="home-reviews-section" class="ed-section ed-section-alt hidden">
+        <div class="ed-container">
+          <div class="ed-section-head">
             <div>
-              <span class="section-eyebrow">Visit Us</span>
-              <h3 style="font-size:1.5rem;margin-bottom:0.75rem;">Location &amp; Hours</h3>
-              <p style="margin-bottom:0.4rem;"><strong>Address:</strong> <span id="home-loc-address">123 Heritage Lane, C-Scheme, Jaipur</span></p>
-              <p style="margin-bottom:0.4rem;"><strong>Phone:</strong> <span id="home-loc-phone">+91 98765 43210</span></p>
-              <p style="margin-bottom:1rem;"><strong>Hours:</strong> <span id="home-loc-hours">Mon - Sun: 8:00 AM - 10:30 PM</span></p>
-              <a href="/contact" class="btn btn-outline btn-sm">Get Directions &amp; Contact</a>
+              <span class="ed-eyebrow"><span class="ed-eyebrow-num">07 /</span> GUEST VOICES</span>
+              <h2 class="ed-section-title">Verified Reviews</h2>
             </div>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" id="prev-review-btn" class="ed-btn ed-btn-outline ed-btn-sm" aria-label="Previous review">← Prev</button>
+              <button type="button" id="next-review-btn" class="ed-btn ed-btn-outline ed-btn-sm" aria-label="Next review">Next →</button>
+            </div>
+          </div>
+          <article id="testimonial-slide" class="ed-quote-box" aria-live="polite"></article>
+        </div>
+      </section>
+
+      <!-- J. Location & Visit -->
+      <section class="ed-section">
+        <div class="ed-container ed-visit-grid">
+          <div style="border:1px solid var(--ink);background:var(--white);padding:2rem;">
+            <span class="ed-eyebrow"><span class="ed-eyebrow-num">08 /</span> VISIT US</span>
+            <h2 class="ed-section-title" style="margin-bottom:1.25rem;">Find the Cafe</h2>
+            <p style="margin-bottom:0.6rem;"><strong>Address:</strong> <span id="home-loc-address">123 Heritage Lane, C-Scheme, Jaipur</span></p>
+            <p style="margin-bottom:0.6rem;"><strong>Phone:</strong> <span id="home-loc-phone">+91 98765 43210</span></p>
+            <p style="margin-bottom:0.6rem;"><strong>Email:</strong> <span id="home-loc-email">hello@shayamcafe.com</span></p>
+            <p style="margin-bottom:1.5rem;"><strong>Hours:</strong> <span id="home-loc-hours">Mon - Sun: 8:00 AM - 10:30 PM</span></p>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <a href="/reservation" class="ed-btn ed-btn-ink ed-btn-sm">Book a Table</a>
+              <a href="/contact" class="ed-btn ed-btn-outline ed-btn-sm">Contact Page</a>
+            </div>
+          </div>
+          <div style="border:1px solid var(--ink);overflow:hidden;">
             <iframe
               id="home-loc-map"
-              title="Shayam Cafe Location Map"
+              title="Shayam Cafe Map"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d113874.2933808785!2d75.720517!3d26.885141!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396c4adf4c57e281%3A0xce1c63a0cf22e09!2sJaipur%2C%20Rajasthan!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
               width="100%"
-              height="220"
-              style="border:0;border-radius:8px;"
+              height="340"
+              style="border:0;display:block;"
               loading="lazy"
             ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- K. Final Editorial CTA -->
+      <section class="ed-final-cta">
+        <div class="ed-container">
+          <h2>Ready for your next cup? Explore the menu or reserve your table.</h2>
+          <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+            <a href="/menu" class="ed-btn ed-btn-ink">Open Digital Menu →</a>
+            <a href="/reservation" class="ed-btn ed-btn-outline" style="border-color:var(--white);color:var(--white);">Reserve a Table</a>
           </div>
         </div>
       </section>

@@ -1,0 +1,18 @@
+:root {
+  --bg-primary: #F5F1E8;
+  --bg-secondary: #E6E0D5;
+  --ink: #171714;
+  --accent-primary: #E65336;
+  --accent-primary-hover: #C94025;
+  --accent-secondary: #EACB72;
+  --white: #FFFFFF;
+  --text-muted: #74716A;
+  --border-ink: rgba(23, 23, 20, 0.16);
+  --border-strong: #171714;
+  --success: #246A41;
+  --danger: #B83227;
+  --radius-none: 0px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --container-max: 1320px;
+}
