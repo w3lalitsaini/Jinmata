@@ -4,6 +4,7 @@
   "outputDirectory": ".",
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/favicon.ico", "destination": "/favicon.svg" },
     { "source": "/api/:path*", "destination": "https://shayam-cafe-backend.onrender.com/api/:path*" },
     { "source": "/sitemap.xml", "destination": "https://shayam-cafe-backend.onrender.com/api/cms/sitemap.xml" },
     { "source": "/robots.txt", "destination": "https://shayam-cafe-backend.onrender.com/api/cms/robots.txt" },
