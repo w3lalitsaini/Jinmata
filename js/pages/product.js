@@ -77,7 +77,7 @@ async function initProductPage() {
           ? `
             <section style="margin-top:3.5rem;">
               <h2 style="font-size:1.65rem;margin-bottom:1.25rem;">Pairs Well With</h2>
-              <div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+              <div class="ed-related-grid">
                 ${related.map((r) => renderEdProductCard(r)).join("")}
               </div>
             </section>

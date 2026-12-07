@@ -3,7 +3,6 @@ import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
 export function renderEdProductCard(product, cartItem = null) {
   const catName = escapeHtml(product.category?.name || "Menu");
   const name = escapeHtml(product.name);
-  const desc = escapeHtml(product.description || "Prepared fresh at Shayam Cafe.");
   const slug = encodeURIComponent(product.slug || product._id);
   const imgUrl = resolveImageUrl(product.image, 600);
   const isNonVeg = product.dietaryType === "non-veg";
@@ -41,7 +40,6 @@ export function renderEdProductCard(product, cartItem = null) {
           ${product.isBestseller ? `<span class="ed-tag">Bestseller</span>` : product.isSpecial ? `<span class="ed-tag ed-tag-accent">Special</span>` : ""}
         </div>
         <h3 class="ed-card-title"><a href="/menu/${slug}">${name}</a></h3>
-        <p class="ed-card-desc">${desc}</p>
         <div class="ed-card-foot">
           <span class="ed-price">₹${Number(product.price)}</span>
           ${action}

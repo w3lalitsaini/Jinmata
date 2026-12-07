@@ -370,6 +370,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  margin-top: auto;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border-ink);
 }
@@ -378,6 +379,58 @@
   font-family: "Space Grotesk", sans-serif;
   font-size: 1.12rem;
   font-weight: 700;
+}
+
+.ed-related-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 720px) {
+  .ed-related-grid {
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1060px) {
+  .ed-related-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .ed-card-body {
+    padding: 0.7rem;
+  }
+  .ed-card-meta {
+    font-size: 0.65rem;
+    margin-bottom: 0.15rem;
+  }
+  .ed-card-title {
+    font-size: 0.94rem;
+    line-height: 1.25;
+    margin-bottom: 0.55rem;
+  }
+  .ed-card-foot {
+    gap: 0.4rem;
+    padding-top: 0.55rem;
+  }
+  .ed-price {
+    font-size: 0.98rem;
+  }
+  .ed-card .ed-btn-sm {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.75rem;
+  }
+  .ed-card .qty-stepper {
+    gap: 0.25rem;
+  }
+  .ed-card .qty-stepper button {
+    width: 24px;
+    height: 24px;
+    font-size: 0.8rem;
+  }
 }
 
 .qty-stepper {
