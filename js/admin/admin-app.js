@@ -552,22 +552,62 @@ async function loadOrders(el) {
   let statusFilter = "All";
   let searchFilter = "";
 
-  const STAGE_FLOW_DELIVERY = ["Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered"];
-  const STAGE_FLOW_LOCAL = ["Pending", "Confirmed", "Preparing", "Ready", "Delivered"];
-  const NEXT_BTN_LABEL = {
-    Pending: "1. Confirm Order →",
-    Confirmed: "2. Start Preparing →",
-    Preparing: "3. Mark Ready →",
-    Ready: "4. Dispatch / Complete →",
-    "Out for delivery": "5. Confirm Delivered →"
+  const STAGE_FLOW_DELIVERY = ["Pending", "Confirmed", "Processing", "Preparing", "Out for Delivery", "Delivered"];
+  const STAGE_FLOW_PICKUP = ["Pending", "Confirmed", "Processing", "Preparing", "Ready for Pickup", "Delivered"];
+
+  const ALLOWED_NEXT_ACTIONS = {
+    Pending: [
+      { status: "Confirmed", label: "Confirm Order", cls: "btn-accent", confirmMsg: null },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    Confirmed: [
+      { status: "Processing", label: "Processing", cls: "btn-accent", confirmMsg: null },
+      { status: "Preparing", label: "Preparing", cls: "btn-outline", confirmMsg: null },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    Processing: [
+      { status: "Preparing", label: "Preparing", cls: "btn-accent", confirmMsg: null },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    Preparing: [
+      { status: "Ready for Pickup", label: "Ready for Pickup", cls: "btn-accent", confirmMsg: null },
+      { status: "Out for Delivery", label: "Out for Delivery", cls: "btn-primary", confirmMsg: null },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    Ready: [
+      { status: "Out for Delivery", label: "Out for Delivery", cls: "btn-primary", confirmMsg: null },
+      { status: "Delivered", label: "Delivered", cls: "btn-accent", confirmMsg: "deliver" },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    "Ready for Pickup": [
+      { status: "Out for Delivery", label: "Out for Delivery", cls: "btn-primary", confirmMsg: null },
+      { status: "Delivered", label: "Delivered", cls: "btn-accent", confirmMsg: "deliver" },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    "Out for delivery": [
+      { status: "Delivered", label: "Delivered", cls: "btn-accent", confirmMsg: "deliver" },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    "Out for Delivery": [
+      { status: "Delivered", label: "Delivered", cls: "btn-accent", confirmMsg: "deliver" },
+      { status: "Cancelled", label: "Cancel Order", cls: "btn-danger", confirmMsg: "cancel" }
+    ],
+    Delivered: [],
+    Cancelled: []
   };
+
+  function normalizeStepIdx(flow, status) {
+    if (status === "Ready" && flow.includes("Ready for Pickup")) return flow.indexOf("Ready for Pickup");
+    if (status === "Out for delivery" && flow.includes("Out for Delivery")) return flow.indexOf("Out for Delivery");
+    return flow.indexOf(status);
+  }
 
   async function renderOrders() {
     const res = await api.get(
       `/admin/orders?limit=50&status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(searchFilter)}`
     );
     const orders = res.data.orders || [];
-    const allTabs = ["All", "Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered", "Cancelled"];
+    const allTabs = ["All", "Pending", "Confirmed", "Processing", "Preparing", "Ready for Pickup", "Out for Delivery", "Delivered", "Cancelled"];
 
     el.innerHTML = `
       <div class="panel" style="display:flex;flex-direction:column;gap:0.75rem;">
@@ -589,9 +629,9 @@ async function loadOrders(el) {
         orders.length
           ? orders
               .map((o) => {
-                const flow = o.orderType === "delivery" ? STAGE_FLOW_DELIVERY : STAGE_FLOW_LOCAL;
-                const currentIdx = flow.indexOf(o.status);
-                const nextStage = o.status !== "Cancelled" && currentIdx >= 0 && currentIdx < flow.length - 1 ? flow[currentIdx + 1] : null;
+                const flow = o.orderType === "delivery" ? STAGE_FLOW_DELIVERY : STAGE_FLOW_PICKUP;
+                const currentIdx = normalizeStepIdx(flow, o.status);
+                const actions = ALLOWED_NEXT_ACTIONS[o.status] || [];
                 const isPaid = o.paymentStatus === "paid";
 
                 return `
@@ -630,14 +670,22 @@ async function loadOrders(el) {
                     </div>
 
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;padding-top:0.65rem;border-top:1px solid var(--border);">
-                      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-                        ${
-                          nextStage
-                            ? `<button type="button" class="btn btn-accent btn-sm js-next-stage" data-id="${o._id}" data-next="${nextStage}" data-num="${escapeHtml(o.orderNumber)}">
-                                ${o.status === "Ready" ? (o.orderType === "delivery" ? "4. Dispatch Out for Delivery →" : "4. Mark Delivered →") : NEXT_BTN_LABEL[o.status] || `Move to ${nextStage} →`}
-                              </button>`
-                            : ""
-                        }
+                      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+                        ${actions
+                          .map(
+                            (act) => `
+                          <button
+                            type="button"
+                            class="btn ${act.cls} btn-sm js-stage-btn"
+                            style="${act.cls === "btn-outline" ? "color:var(--espresso);border-color:var(--espresso);" : ""}"
+                            data-id="${o._id}"
+                            data-status="${act.status}"
+                            data-confirm="${act.confirmMsg || ""}"
+                            data-num="${escapeHtml(o.orderNumber)}"
+                          >${act.label}</button>
+                        `
+                          )
+                          .join("")}
                         ${
                           !isPaid && o.status !== "Cancelled"
                             ? `<button type="button" class="btn btn-primary btn-sm js-cod" data-id="${o._id}" data-num="${escapeHtml(o.orderNumber)}">
@@ -645,19 +693,10 @@ async function loadOrders(el) {
                               </button>`
                             : ""
                         }
-                        ${
-                          o.status !== "Delivered" && o.status !== "Cancelled"
-                            ? `<button type="button" class="btn btn-danger btn-sm js-cancel-ord" data-id="${o._id}" data-num="${escapeHtml(o.orderNumber)}">Cancel</button>`
-                            : ""
-                        }
                       </div>
 
                       <div style="display:flex;gap:0.45rem;align-items:center;">
-                        <select class="select js-status" data-id="${o._id}" style="width:auto;padding:0.35rem 0.6rem;font-size:0.8rem;" aria-label="Change stage manually">
-                          ${["Pending", "Confirmed", "Preparing", "Ready", "Out for delivery", "Delivered", "Cancelled"]
-                            .map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`)
-                            .join("")}
-                        </select>
+                        <button type="button" class="btn btn-outline btn-sm js-hist" style="color:var(--espresso);border-color:var(--border);" data-id="${o._id}">History (${(o.statusHistory || []).length})</button>
                         <button type="button" class="btn btn-primary btn-sm js-inv" data-id="${o._id}">Print Invoice</button>
                       </div>
                     </div>
@@ -681,14 +720,24 @@ async function loadOrders(el) {
       renderOrders();
     };
 
-    el.querySelectorAll(".js-next-stage").forEach((btn) => {
+    el.querySelectorAll(".js-stage-btn").forEach((btn) => {
       btn.onclick = async () => {
-        const nextStage = btn.dataset.next;
-        if (!confirm(`Confirm ${btn.dataset.num} -> "${nextStage}"?`)) return;
+        const nextStatus = btn.dataset.status;
+        const confirmKind = btn.dataset.confirm;
+        let note = "";
+
+        if (confirmKind === "cancel") {
+          const reason = prompt(`Cancel order ${btn.dataset.num}? Enter cancellation reason (optional):`);
+          if (reason === null) return;
+          note = reason;
+        } else if (confirmKind === "deliver") {
+          if (!confirm(`Confirm ${btn.dataset.num} has been Delivered?`)) return;
+        }
+
         btn.disabled = true;
         try {
-          await api.patch(`/admin/orders/${btn.dataset.id}/status`, { status: nextStage });
-          showToast(`${btn.dataset.num} updated to ${nextStage}`);
+          await api.patch(`/admin/orders/${btn.dataset.id}/status`, { status: nextStatus, note });
+          showToast(`${btn.dataset.num} updated to ${nextStatus}`, nextStatus === "Cancelled" ? "warning" : "success");
           renderOrders();
         } catch (err) {
           showToast(err.message, "error");
@@ -697,30 +746,29 @@ async function loadOrders(el) {
       };
     });
 
-    el.querySelectorAll(".js-cancel-ord").forEach((btn) => {
-      btn.onclick = async () => {
-        const reason = prompt(`Cancel ${btn.dataset.num}? Enter cancellation reason (optional):`);
-        if (reason === null) return;
-        try {
-          await api.patch(`/admin/orders/${btn.dataset.id}/status`, { status: "Cancelled", note: reason });
-          showToast(`${btn.dataset.num} cancelled`, "warning");
-          renderOrders();
-        } catch (err) {
-          showToast(err.message, "error");
-        }
-      };
-    });
-
-    el.querySelectorAll(".js-status").forEach((sel) => {
-      sel.onchange = async () => {
-        try {
-          await api.patch(`/admin/orders/${sel.dataset.id}/status`, { status: sel.value });
-          showToast(`Status updated to ${sel.value}`);
-          renderOrders();
-        } catch (err) {
-          showToast(err.message, "error");
-          renderOrders();
-        }
+    el.querySelectorAll(".js-hist").forEach((btn) => {
+      btn.onclick = () => {
+        const o = orders.find((x) => x._id === btn.dataset.id);
+        if (!o) return;
+        openAdminModal(`
+          <h3 style="margin-bottom:0.75rem;">Order History: ${escapeHtml(o.orderNumber)}</h3>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            ${(o.statusHistory || [])
+              .slice()
+              .reverse()
+              .map(
+                (h) => `
+              <div style="padding:0.65rem;border:1px solid var(--border);background:var(--bg);">
+                <strong>${escapeHtml(h.status)}</strong> · <small>${new Date(h.timestamp).toLocaleString()}</small>
+                <div style="font-size:0.84rem;color:var(--stone);">${escapeHtml(h.note || "-")} ${h.updatedByName ? `(by ${escapeHtml(h.updatedByName)})` : ""}</div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div style="margin-top:0.85rem;"><button type="button" id="hist-close" class="btn btn-primary btn-sm">Close</button></div>
+        `);
+        document.getElementById("hist-close").onclick = closeAdminModal;
       };
     });
 
@@ -730,7 +778,7 @@ async function loadOrders(el) {
         btn.disabled = true;
         try {
           await api.patch(`/admin/orders/${btn.dataset.id}/collect-payment`, {});
-          showToast(`${btn.dataset.num} marked as PAID & invoice updated`);
+          showToast(`${btn.dataset.num} marked as PAID`);
           renderOrders();
         } catch (err) {
           showToast(err.message, "error");

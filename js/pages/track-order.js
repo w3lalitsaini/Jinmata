@@ -1,4 +1,5 @@
 import { api } from "../core/api.js";
+import { requireAuth } from "../core/auth.js";
 import { initEdNavbar } from "../components/ed-navbar.js";
 import { initEdFooter } from "../components/ed-footer.js";
 import { escapeHtml } from "../utils/sanitize.js";
@@ -6,6 +7,9 @@ import { escapeHtml } from "../utils/sanitize.js";
 async function initTrackOrder() {
   await initEdNavbar("/track-order");
   initEdFooter();
+
+  const user = await requireAuth("/track-order");
+  if (!user) return;
 
   const params = new URLSearchParams(window.location.search);
   const prefillOrder = params.get("order");
