@@ -66,6 +66,7 @@
     { "source": "/admin/seo", "destination": "/admin/seo.html" },
     { "source": "/admin/media", "destination": "/admin/media.html" },
     { "source": "/admin/pages", "destination": "/admin/pages.html" },
+    { "source": "/admin/notifications", "destination": "/admin/notifications.html" },
     { "source": "/admin/settings", "destination": "/admin/settings.html" },
     { "source": "/404", "destination": "/pages/404.html" },
     { "source": "/500", "destination": "/pages/500.html" },

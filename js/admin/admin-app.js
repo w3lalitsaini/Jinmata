@@ -3,6 +3,13 @@ import { CONFIG } from "../core/config.js";
 import { getCurrentUser, setCurrentUser, logoutUser } from "../core/auth.js";
 import { showToast } from "../components/toast.js";
 import { escapeHtml, resolveImageUrl } from "../utils/sanitize.js";
+import {
+  initAdminRealtime,
+  disconnectAdminRealtime,
+  playOrderAlertSound,
+  setNotificationPrefs,
+  showDesktopOrderNotification
+} from "./admin-notifications.js";
 
 const root = document.getElementById("admin-root");
 const page = root.dataset.page;
@@ -51,6 +58,7 @@ const NAV_LINKS = [
   { key: "seo", href: "/admin/seo", label: "SEO & Favicons" },
   { key: "media", href: "/admin/media", label: "Media Library" },
   { key: "pages", href: "/admin/pages", label: "Page Builder" },
+  { key: "notifications", href: "/admin/notifications", label: "Notifications" },
   { key: "settings", href: "/admin/settings", label: "CMS Settings" }
 ];
 
@@ -105,7 +113,160 @@ function renderLoginGate() {
         password: e.target.password.value
       });
       setCurrentUser(res.data.user, res.data.token);
-      initAdmin();
+      async function loadNotificationSettings(el) {
+  const [setRes, notifRes] = await Promise.all([
+    api.get("/admin/notification-settings"),
+    api.get("/admin/notifications")
+  ]);
+  const cfg = setRes.data.notificationSettings || {};
+  const list = notifRes.data.notifications || [];
+  const browserPerm = "Notification" in window ? Notification.permission : "unsupported";
+
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      <form id="notif-settings-form" class="panel" style="display:flex;flex-direction:column;gap:0.85rem;max-width:760px;">
+        <h3>Real-Time &amp; Email Notification Settings</h3>
+        <label>Admin Notification Email
+          <input type="email" name="adminEmail" required value="${escapeHtml(cfg.adminEmail || "sainilalit2751@gmail.com")}" class="input" />
+        </label>
+        <label style="display:flex;align-items:center;gap:0.5rem;">
+          <input type="checkbox" name="emailEnabled" ${cfg.emailEnabled !== false ? "checked" : ""} />
+          <span>Send New-Order Alert Email (1 email per new order; status updates never send emails)</span>
+        </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" name="browserEnabled" ${cfg.browserEnabled !== false ? "checked" : ""} />
+            <span>Browser / Desktop Notifications (Permission: <strong>${escapeHtml(browserPerm)}</strong>)</span>
+          </label>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" id="req-browser-perm" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Request Permission</button>
+            <button type="button" id="test-browser-notif" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Test Desktop</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" name="soundEnabled" ${cfg.soundEnabled !== false ? "checked" : ""} />
+            <span>Play Sound Alert on New Order</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label style="font-size:0.82rem;">Volume <input type="range" id="sound-vol" name="soundVolume" min="0" max="1" step="0.1" value="${cfg.soundVolume ?? 0.7}" /></label>
+            <button type="button" id="test-sound-btn" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Test Sound</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);" />
+        <h4>Telegram Notifications (Optional Future Integration)</h4>
+        <label style="display:flex;align-items:center;gap:0.5rem;">
+          <input type="checkbox" name="telegramEnabled" ${cfg.telegramEnabled ? "checked" : ""} />
+          <span>Enable Telegram Bot Alerts</span>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <label>Bot Token <input type="password" name="telegramBotToken" placeholder="${cfg.hasTelegramToken ? "Saved (leave blank to keep)" : "Optional bot token"}" class="input" /></label>
+          <label>Chat ID <input type="text" name="telegramChatId" value="${escapeHtml(cfg.telegramChatId || "")}" class="input" /></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Notification Settings</button>
+      </form>
+
+      <div class="panel table-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+          <h3>Notification History (${list.length})</h3>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" id="pg-mark-read" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Mark All Read</button>
+            <button type="button" id="pg-clear-hist" class="btn btn-danger btn-sm">Clear History</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Status</th><th>Title</th><th>Message</th><th>Time</th><th>Action</th></tr></thead>
+          <tbody>
+            ${
+              list.length
+                ? list
+                    .map(
+                      (n) => `<tr>
+                        <td><span class="badge">${n.isRead ? "Read" : "Unread"}</span></td>
+                        <td><strong>${escapeHtml(n.title)}</strong></td>
+                        <td>${escapeHtml(n.message)}</td>
+                        <td>${new Date(n.createdAt).toLocaleString()}</td>
+                        <td><a href="${escapeHtml(n.actionUrl || "/admin/orders")}" class="btn btn-primary btn-sm">Open</a></td>
+                      </tr>`
+                    )
+                    .join("")
+                : "<tr><td colspan='5'>No notifications in history.</td></tr>"
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("req-browser-perm").onclick = async () => {
+    if (!("Notification" in window)) {
+      return showToast("Browser desktop notifications are not supported on this device.", "warning");
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      showToast("Desktop notifications enabled!");
+    } else if (perm === "denied") {
+      showToast("Notification permission denied in browser settings.", "warning");
+    }
+    loadNotificationSettings(el);
+  };
+
+  document.getElementById("test-browser-notif").onclick = async () => {
+    const ok = await showDesktopOrderNotification({
+      _id: "test",
+      orderNumber: "SC-TEST-001",
+      customerDetails: { name: "Test Guest" },
+      pricing: { grandTotal: 299 }
+    });
+    if (!ok) showToast("Enable browser notification permission first.", "warning");
+  };
+
+  document.getElementById("test-sound-btn").onclick = () => {
+    const vol = Number(document.getElementById("sound-vol").value);
+    playOrderAlertSound(vol);
+  };
+
+  document.getElementById("notif-settings-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      adminEmail: f.adminEmail.value,
+      emailEnabled: f.emailEnabled.checked,
+      browserEnabled: f.browserEnabled.checked,
+      soundEnabled: f.soundEnabled.checked,
+      soundVolume: Number(f.soundVolume.value),
+      telegramEnabled: f.telegramEnabled.checked,
+      telegramChatId: f.telegramChatId.value
+    };
+    if (f.telegramBotToken.value.trim()) {
+      payload.telegramBotToken = f.telegramBotToken.value.trim();
+    }
+    try {
+      const saved = await api.put("/admin/notification-settings", payload);
+      setNotificationPrefs(saved.data.notificationSettings);
+      showToast("Notification settings saved");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  document.getElementById("pg-mark-read").onclick = async () => {
+    await api.patch("/admin/notifications/all/read");
+    showToast("All notifications marked as read");
+    loadNotificationSettings(el);
+  };
+
+  document.getElementById("pg-clear-hist").onclick = async () => {
+    if (!confirm("Clear all admin notification history?")) return;
+    await api.delete("/admin/notifications");
+    showToast("Notification history cleared");
+    loadNotificationSettings(el);
+  };
+}
+
+initAdmin();
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -153,7 +314,10 @@ function renderShell(user, title) {
       </main>
     </div>
   `;
-  document.getElementById("admin-logout").onclick = () => logoutUser("/admin");
+  document.getElementById("admin-logout").onclick = () => {
+    disconnectAdminRealtime();
+    logoutUser("/admin");
+  };
 
   document.getElementById("admin-quick-action").onchange = (e) => {
     if (e.target.value) window.location.href = e.target.value;
@@ -183,27 +347,71 @@ function renderShell(user, title) {
     }, 250);
   });
 
-  api.get("/admin/notifications").then((res) => {
-    const count = res.data.unreadCount || 0;
-    const badge = document.getElementById("admin-notif-badge");
+  const badge = document.getElementById("admin-notif-badge");
+  const updateBadgeCount = (count) => {
     if (badge) badge.textContent = String(count);
-    document.getElementById("admin-notif-btn").onclick = () => {
-      const list = res.data.notifications || [];
-      openAdminModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-          <h3>Admin Notifications (${count} unread)</h3>
-          <button type="button" id="notif-read-all" class="btn btn-outline btn-sm">Mark All Read</button>
+  };
+
+  initAdminRealtime({
+    onUpdateBadge: (count) => updateBadgeCount(count),
+    onNewOrder: () => {
+      if (badge) badge.textContent = String((Number(badge.textContent) || 0) + 1);
+    }
+  });
+
+  document.getElementById("admin-notif-btn").onclick = async () => {
+    const res = await api.get("/admin/notifications").catch(() => ({ data: { notifications: [], unreadCount: 0 } }));
+    const list = res.data.notifications || [];
+    const count = res.data.unreadCount || 0;
+    updateBadgeCount(count);
+    openAdminModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+        <h3>Notification Center (${count} unread)</h3>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button type="button" id="notif-read-all" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Mark All Read</button>
+          <button type="button" id="notif-clear-all" class="btn btn-danger btn-sm">Clear History</button>
+          <a href="/admin/notifications" class="btn btn-primary btn-sm">Settings</a>
         </div>
-        ${list.length ? list.map((n) => `<div style="padding:0.55rem;border-bottom:1px solid #eee;"><strong>${escapeHtml(n.title)}</strong><p style="font-size:0.84rem;color:var(--stone);">${escapeHtml(n.message)}</p></div>`).join("") : "<p>No notifications.</p>"}
-      `);
-      document.getElementById("notif-read-all").onclick = async () => {
-        await api.patch("/admin/notifications/all/read");
-        if (badge) badge.textContent = "0";
-        closeAdminModal();
-        showToast("Notifications marked as read");
+      </div>
+      <div style="max-height:360px;overflow-y:auto;">
+        ${
+          list.length
+            ? list
+                .map(
+                  (n) => `
+              <div class="js-notif-item" data-id="${n._id}" data-url="${escapeHtml(n.actionUrl || "/admin/orders")}" style="padding:0.65rem;border-bottom:1px solid #eee;cursor:pointer;background:${n.isRead ? "#fff" : "#fff8f6"};">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${!n.isRead ? "● " : ""}${escapeHtml(n.title)}</strong>
+                  <small style="color:var(--stone);">${new Date(n.createdAt).toLocaleString()}</small>
+                </div>
+                <p style="font-size:0.84rem;color:var(--stone);margin-top:0.2rem;">${escapeHtml(n.message)}</p>
+              </div>`
+                )
+                .join("")
+            : "<p style='color:var(--stone);'>No notifications yet.</p>"
+        }
+      </div>
+    `);
+    document.querySelectorAll(".js-notif-item").forEach((item) => {
+      item.onclick = async () => {
+        await api.patch(`/admin/notifications/${item.dataset.id}/read`).catch(() => {});
+        window.location.href = item.dataset.url;
       };
+    });
+    document.getElementById("notif-read-all").onclick = async () => {
+      await api.patch("/admin/notifications/all/read");
+      updateBadgeCount(0);
+      closeAdminModal();
+      showToast("All notifications marked as read");
     };
-  }).catch(() => {});
+    document.getElementById("notif-clear-all").onclick = async () => {
+      if (!confirm("Clear all admin notification history?")) return;
+      await api.delete("/admin/notifications");
+      updateBadgeCount(0);
+      closeAdminModal();
+      showToast("Notification history cleared");
+    };
+  };
 
   return document.getElementById("admin-content");
 }
@@ -239,6 +447,7 @@ async function initAdmin() {
     else if (page === "seo") await loadSeoManager(content);
     else if (page === "media") await loadMediaLibrary(content);
     else if (page === "pages") await loadPageBuilder(content);
+    else if (page === "notifications") await loadNotificationSettings(content);
     else if (page === "settings") await loadSettings(content);
   } catch (err) {
     content.innerHTML = `<div class="panel" style="color:#c62828;">${escapeHtml(err.message)}</div>`;
@@ -546,11 +755,15 @@ async function loadOverview(el) {
   }
 
   await renderDashboard();
+  window.addEventListener("sc:new-order", () => {
+    renderDashboard();
+  });
 }
 
 async function loadOrders(el) {
+  const urlParams = new URLSearchParams(window.location.search);
   let statusFilter = "All";
-  let searchFilter = "";
+  let searchFilter = urlParams.get("order") || "";
 
   const STAGE_FLOW_DELIVERY = ["Pending", "Confirmed", "Processing", "Preparing", "Out for Delivery", "Delivered"];
   const STAGE_FLOW_PICKUP = ["Pending", "Confirmed", "Processing", "Preparing", "Ready for Pickup", "Delivered"];
@@ -809,6 +1022,9 @@ async function loadOrders(el) {
   }
 
   await renderOrders();
+  window.addEventListener("sc:new-order", () => {
+    renderOrders();
+  });
 }
 
 async function loadProducts(el) {
@@ -2487,6 +2703,159 @@ async function loadSettings(el) {
     } catch (err) {
       showToast(err.message, "error");
     }
+  };
+}
+
+async function loadNotificationSettings(el) {
+  const [setRes, notifRes] = await Promise.all([
+    api.get("/admin/notification-settings"),
+    api.get("/admin/notifications")
+  ]);
+  const cfg = setRes.data.notificationSettings || {};
+  const list = notifRes.data.notifications || [];
+  const browserPerm = "Notification" in window ? Notification.permission : "unsupported";
+
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      <form id="notif-settings-form" class="panel" style="display:flex;flex-direction:column;gap:0.85rem;max-width:760px;">
+        <h3>Real-Time &amp; Email Notification Settings</h3>
+        <label>Admin Notification Email
+          <input type="email" name="adminEmail" required value="${escapeHtml(cfg.adminEmail || "sainilalit2751@gmail.com")}" class="input" />
+        </label>
+        <label style="display:flex;align-items:center;gap:0.5rem;">
+          <input type="checkbox" name="emailEnabled" ${cfg.emailEnabled !== false ? "checked" : ""} />
+          <span>Send New-Order Alert Email (1 email per new order; status updates never send emails)</span>
+        </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" name="browserEnabled" ${cfg.browserEnabled !== false ? "checked" : ""} />
+            <span>Browser / Desktop Notifications (Permission: <strong>${escapeHtml(browserPerm)}</strong>)</span>
+          </label>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" id="req-browser-perm" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Request Permission</button>
+            <button type="button" id="test-browser-notif" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Test Desktop</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+          <label style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" name="soundEnabled" ${cfg.soundEnabled !== false ? "checked" : ""} />
+            <span>Play Sound Alert on New Order</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label style="font-size:0.82rem;">Volume <input type="range" id="sound-vol" name="soundVolume" min="0" max="1" step="0.1" value="${cfg.soundVolume ?? 0.7}" /></label>
+            <button type="button" id="test-sound-btn" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Test Sound</button>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);" />
+        <h4>Telegram Notifications (Optional Future Integration)</h4>
+        <label style="display:flex;align-items:center;gap:0.5rem;">
+          <input type="checkbox" name="telegramEnabled" ${cfg.telegramEnabled ? "checked" : ""} />
+          <span>Enable Telegram Bot Alerts</span>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <label>Bot Token <input type="password" name="telegramBotToken" placeholder="${cfg.hasTelegramToken ? "Saved (leave blank to keep)" : "Optional bot token"}" class="input" /></label>
+          <label>Chat ID <input type="text" name="telegramChatId" value="${escapeHtml(cfg.telegramChatId || "")}" class="input" /></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:fit-content;">Save Notification Settings</button>
+      </form>
+
+      <div class="panel table-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+          <h3>Notification History (${list.length})</h3>
+          <div style="display:flex;gap:0.4rem;">
+            <button type="button" id="pg-mark-read" class="btn btn-outline btn-sm" style="color:var(--espresso);border-color:var(--border);">Mark All Read</button>
+            <button type="button" id="pg-clear-hist" class="btn btn-danger btn-sm">Clear History</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Status</th><th>Title</th><th>Message</th><th>Time</th><th>Action</th></tr></thead>
+          <tbody>
+            ${
+              list.length
+                ? list
+                    .map(
+                      (n) => `<tr>
+                        <td><span class="badge">${n.isRead ? "Read" : "Unread"}</span></td>
+                        <td><strong>${escapeHtml(n.title)}</strong></td>
+                        <td>${escapeHtml(n.message)}</td>
+                        <td>${new Date(n.createdAt).toLocaleString()}</td>
+                        <td><a href="${escapeHtml(n.actionUrl || "/admin/orders")}" class="btn btn-primary btn-sm">Open</a></td>
+                      </tr>`
+                    )
+                    .join("")
+                : "<tr><td colspan='5'>No notifications in history.</td></tr>"
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("req-browser-perm").onclick = async () => {
+    if (!("Notification" in window)) {
+      return showToast("Browser desktop notifications are not supported on this device.", "warning");
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      showToast("Desktop notifications enabled!");
+    } else if (perm === "denied") {
+      showToast("Notification permission denied in browser settings.", "warning");
+    }
+    loadNotificationSettings(el);
+  };
+
+  document.getElementById("test-browser-notif").onclick = async () => {
+    const ok = await showDesktopOrderNotification({
+      _id: "test",
+      orderNumber: "SC-TEST-001",
+      customerDetails: { name: "Test Guest" },
+      pricing: { grandTotal: 299 }
+    });
+    if (!ok) showToast("Enable browser notification permission first.", "warning");
+  };
+
+  document.getElementById("test-sound-btn").onclick = () => {
+    const vol = Number(document.getElementById("sound-vol").value);
+    playOrderAlertSound(vol);
+  };
+
+  document.getElementById("notif-settings-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const payload = {
+      adminEmail: f.adminEmail.value,
+      emailEnabled: f.emailEnabled.checked,
+      browserEnabled: f.browserEnabled.checked,
+      soundEnabled: f.soundEnabled.checked,
+      soundVolume: Number(f.soundVolume.value),
+      telegramEnabled: f.telegramEnabled.checked,
+      telegramChatId: f.telegramChatId.value
+    };
+    if (f.telegramBotToken.value.trim()) {
+      payload.telegramBotToken = f.telegramBotToken.value.trim();
+    }
+    try {
+      const saved = await api.put("/admin/notification-settings", payload);
+      setNotificationPrefs(saved.data.notificationSettings);
+      showToast("Notification settings saved");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  document.getElementById("pg-mark-read").onclick = async () => {
+    await api.patch("/admin/notifications/all/read");
+    showToast("All notifications marked as read");
+    loadNotificationSettings(el);
+  };
+
+  document.getElementById("pg-clear-hist").onclick = async () => {
+    if (!confirm("Clear all admin notification history?")) return;
+    await api.delete("/admin/notifications");
+    showToast("Notification history cleared");
+    loadNotificationSettings(el);
   };
 }
 
